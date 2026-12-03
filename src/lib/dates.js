@@ -34,32 +34,46 @@ export function libelleMois(cle) {
 }
 
 /**
- * Construit l'agenda : films pas encore vus dont la date de sortie
- * (ciné ou dvd/streaming) est proche (passée ou à venir).
- * type: 'cine' | 'streaming'
+ * Construit les sections « En ce moment » et « Prochainement » à partir des
+ * dates de sortie cinéma ET streaming/DVD du tableau.
+ *  - En ce moment : sorties des 15 derniers jours et des 30 prochains jours
+ *  - Prochainement : au-delà de 30 jours
+ * Chaque entrée : { film, date, ecart, type: 'cine'|'streaming' }
  */
-export function construireAgenda(films, statuts, { passeJours = 45, futurJours = 730 } = {}) {
+export function construireAgenda(films, statuts) {
+  const J = 86400000;
+  const PASSE = 15 * J;
+  const SEUIL = 30 * J;
+  const FUTUR = 730 * J;
+
   const champCine = 'Sortie ciné fr';
   const champDvd = 'Sortie dvd / blu ray / streaming';
-  const agenda = { cine: [], streaming: [] };
+  const parRef = new Map();
 
   for (const f of films) {
     if (!f.reference) continue;
     const st = statuts[f.reference] || {};
     if (st.s || f['VU Sylvain']) continue; // déjà vu → pas dans l'agenda
 
-    const dCine = parseDateFr(f[champCine]);
-    const dDvd = parseDateFr(f[champDvd]);
-
-    for (const [type, d] of [['cine', dCine], ['streaming', dDvd]]) {
+    for (const [type, champ] of [['cine', champCine], ['streaming', champDvd]]) {
+      const d = parseDateFr(f[champ]);
       if (!d) continue;
       const ecart = joursEntre(d, AUJOURDHUI);
-      if (ecart >= -passeJours && ecart <= futurJours) {
-        agenda[type].push({ film: f, date: d, ecart });
-      }
+      if (ecart < -PASSE / J || ecart > FUTUR / J) continue;
+      const zone = ecart <= SEUIL / J ? 'moment' : 'prochainement';
+      const precedent = parRef.get(f.reference);
+      // Priorité : zone « moment » puis cinéma puis date la plus proche
+      const mieux =
+        !precedent ||
+        (precedent.zone !== 'moment' && zone === 'moment') ||
+        (precedent.zone === zone && precedent.type !== 'cine' && type === 'cine');
+      if (mieux) parRef.set(f.reference, { film: f, date: d, ecart, type, zone });
     }
   }
-  agenda.cine.sort((a, b) => a.date - b.date);
-  agenda.streaming.sort((a, b) => a.date - b.date);
+
+  const agenda = { moment: [], prochainement: [] };
+  for (const it of parRef.values()) agenda[it.zone].push(it);
+  agenda.moment.sort((a, b) => a.date - b.date);
+  agenda.prochainement.sort((a, b) => a.date - b.date);
   return agenda;
 }

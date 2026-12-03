@@ -1,11 +1,21 @@
 import React, { useMemo, useState } from 'react';
 import { useApp } from '../contexte.jsx';
 import { construireAgenda, formateDateFr } from '../lib/dates.js';
+import { genererAlauneAuto } from '../lib/alaune.js';
 import CarteFilm from '../components/CarteFilm.jsx';
 import DetailModal from '../components/DetailModal.jsx';
 
-function SectionAgenda({ titre, items, empty, ouvrir }) {
-  if (!items.length) return null;
+const TYPE_LABEL = { cine: '🎬 Cinéma', streaming: '📺 Streaming / DVD' };
+
+function SectionAgenda({ titre, items, ouvrir, vide }) {
+  if (!items.length) {
+    return vide ? null : (
+      <section className="section">
+        <h2>{titre}</h2>
+        <p className="vide">Rien pour le moment.</p>
+      </section>
+    );
+  }
   // Regrouper par mois
   const parMois = new Map();
   for (const it of items) {
@@ -16,13 +26,17 @@ function SectionAgenda({ titre, items, empty, ouvrir }) {
   return (
     <section className="section">
       <h2>{titre}</h2>
-      {items.length === 0 && <p className="vide">{empty}</p>}
       {[...parMois.entries()].map(([cle, liste]) => (
         <div key={cle} className="groupe-mois">
           <h3>{formateMois(cle)}</h3>
           <div className="grille">
             {liste.map((it) => (
-              <CarteFilm key={it.film.reference + it.ecart} film={it.film} badge={formateDateFr(it.date)} ouvrir={ouvrir} />
+              <CarteFilm
+                key={it.film.reference}
+                film={it.film}
+                badge={`${TYPE_LABEL[it.type]} · ${formateDateFr(it.date)}`}
+                ouvrir={ouvrir}
+              />
             ))}
           </div>
         </div>
@@ -55,15 +69,25 @@ export default function Home({ films, series, allerOnglet }) {
     return { total: films.length, vuS, envie, series: series.length };
   }, [films, series, statuts]);
 
-  // "À la une" : références du fichier data/alaune.json (ou local), sinon rien
-  const indexParRef = useMemo(() => {
-    const m = new Map();
-    for (const f of films) if (f.reference) m.set(f.reference, f);
-    return m;
-  }, [films]);
-  const aLaUne = (alaune || [])
-    .map((e) => ({ ...(typeof e === 'string' ? { ref: e } : e), film: indexParRef.get(typeof e === 'string' ? e : e.ref) }))
-    .filter((e) => e.film);
+  // « À la une » : sélections manuelles (data/alaune.json) + génération
+  // automatique (anciens opus d'une franchise dont une sortie approche)
+  const aLaUne = useMemo(() => {
+    const indexParRef = new Map();
+    for (const f of films) if (f.reference) indexParRef.set(f.reference, f);
+
+    const manuelles = (alaune || [])
+      .map((e) => (typeof e === 'string' ? { ref: e } : e))
+      .map((e) => ({ ...e, film: indexParRef.get(e.ref) }))
+      .filter((e) => e.film);
+
+    const auto = genererAlauneAuto(films, statuts)
+      .map((e) => ({ ...e, film: indexParRef.get(e.ref) }))
+      .filter((e) => e.film);
+
+    const deja = new Set(manuelles.map((e) => e.ref));
+    const tout = [...manuelles, ...auto.filter((e) => !deja.has(e.ref))];
+    return tout.slice(0, 8); // règle éditoriale : jamais plus de 8
+  }, [films, statuts, alaune]);
 
   return (
     <div>
@@ -85,8 +109,8 @@ export default function Home({ films, series, allerOnglet }) {
         </section>
       )}
 
-      <SectionAgenda titre="🍿 Prochainement au cinéma" items={agenda.cine} ouvrir={setSelection} />
-      <SectionAgenda titre="📺 Prochainement en streaming / DVD" items={agenda.streaming} ouvrir={setSelection} />
+      <SectionAgenda titre="🔥 En ce moment" items={agenda.moment} ouvrir={setSelection} />
+      <SectionAgenda titre="📆 Prochainement" items={agenda.prochainement} ouvrir={setSelection} vide />
 
       <section className="section raccourcis">
         <h2>Explorer</h2>
