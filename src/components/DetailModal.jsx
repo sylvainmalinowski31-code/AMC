@@ -1,0 +1,93 @@
+import React from 'react';
+import { useApp } from '../contexte.jsx';
+import { appliquerModele, urlNasValide, cheminNas } from '../lib/nas.js';
+
+function Ligne({ label, valeur }) {
+  if (valeur == null || valeur === '' || valeur === '/') return null;
+  return (
+    <div className="ligne">
+      <span className="ligne-label">{label}</span>
+      <span className="ligne-valeur">{valeur}</span>
+    </div>
+  );
+}
+
+export default function DetailModal({ film, fermer }) {
+  const { reglages, estVu, estEnvie, basculerStatut } = useApp();
+  const urlNas = appliquerModele(reglages.nasModele, film);
+  const chemin = cheminNas(reglages.nasChemin, film);
+
+  const copierChemin = async () => {
+    try {
+      await navigator.clipboard.writeText(chemin);
+      alert('Chemin copié :\n' + chemin);
+    } catch {
+      prompt('Copiez le chemin du NAS :', chemin);
+    }
+  };
+
+  return (
+    <div className="modale" onClick={fermer}>
+      <div className="modale-contenu" onClick={(e) => e.stopPropagation()}>
+        <button className="fermer" onClick={fermer}>✕</button>
+        <h2>{film.FILMS}</h2>
+        {film['Titre original'] && film['Titre original'] !== film.FILMS && (
+          <p className="titre-original">{film['Titre original']}</p>
+        )}
+
+        <div className="modale-statuts">
+          <label className={'puce' + (estVu(film, 's') ? ' puce-active' : '')}>
+            <input type="checkbox" checked={estVu(film, 's')} onChange={() => basculerStatut(film.reference, 's')} />
+            Vu
+          </label>
+          <label className={'puce' + (estEnvie(film) ? ' puce-envie' : '')}>
+            <input type="checkbox" checked={estEnvie(film)} onChange={() => basculerStatut(film.reference, 'e')} />
+            ★ Envie de voir
+          </label>
+        </div>
+
+        <div className="modale-actions">
+          {urlNasValide(reglages.nasModele) ? (
+            <a className="bouton" href={urlNas} target="_blank" rel="noopener noreferrer">
+              ▶ Ouvrir sur le NAS
+            </a>
+          ) : (
+            <button className="bouton" onClick={copierChemin}>
+              📋 Copier le chemin NAS
+            </button>
+          )}
+        </div>
+
+        <div className="fiche">
+          <Ligne label="Année" valeur={film['Année']} />
+          <Ligne label="Durée" valeur={film['Durée']} />
+          <Ligne label="Genre" valeur={film.Genre} />
+          <Ligne label="Genre 2nd" valeur={film['Genre 2nd']} />
+          <Ligne label="Réalisateur" valeur={film['Réalisateur']} />
+          <Ligne label="Acteurs" valeur={film.Acteur} />
+          <Ligne label="Compositeur" valeur={film.Compositeur} />
+          <Ligne label="Note IMDb" valeur={film['Note_IMDB'] != null ? `${film['Note_IMDB']}/20` : null} />
+          <Ligne label="Ma note" valeur={film['Ma note'] != null ? `${film['Ma note']}/20` : null} />
+          <Ligne label="Classement IMDb" valeur={film['IMDB_rang']} />
+          <Ligne label="Ma critique" valeur={film['Ma critique']} />
+          <Ligne label="Franchise" valeur={film.Franchise} />
+          <Ligne label="Sortie cinéma (FR)" valeur={film['Sortie ciné fr']} />
+          <Ligne label="Sortie DVD / streaming" valeur={film['Sortie dvd / blu ray / streaming']} />
+          <Ligne label="Visionnage" valeur={film.Visionnage} />
+          <Ligne label="Pays" valeur={film.Pays} />
+          <Ligne label="Production" valeur={film.Prod} />
+          <Ligne label="Budget" valeur={film.Budget} />
+          <Ligne label="Box Office" valeur={film['Box Office']} />
+          <Ligne label="Public" valeur={film.Public} />
+          <Ligne label="Style" valeur={film.Style} />
+          <Ligne label="Origines" valeur={film.Origines} />
+          <Ligne label="Oscars" valeur={film.Oscar > 0 ? `${film.Oscar} gain(s), ${film['Nomination Oscar']} nomination(s)` : null} />
+          <Ligne label="Récompenses" valeur={film['Récompenses']} />
+          <Ligne label="Mots-clefs" valeur={film['MOTS CLEFS']} />
+          <Ligne label="Icones" valeur={film.Icones} />
+          <Ligne label="Sur le NAS" valeur={film['Disque Dur'] ? `Disque ${film['Disque Dur']} · ${film.Go} Go` : null} />
+        </div>
+      </div>
+    </div>
+  );
+}

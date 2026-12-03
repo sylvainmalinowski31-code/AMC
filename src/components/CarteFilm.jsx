@@ -1,0 +1,45 @@
+import React from 'react';
+import { useApp } from '../contexte.jsx';
+
+export default function CarteFilm({ film, badge, enAvant, ouvrir }) {
+  const { estVu, estEnvie, basculerStatut } = useApp();
+  const vu = estVu(film, 's');
+  const envie = estEnvie(film);
+  const note = film['Note_IMDB'] ?? film['Ma note'];
+
+  return (
+    <div
+      className={'carte' + (enAvant ? ' carte-une' : '') + (vu ? ' carte-vu' : '')}
+      onClick={() => ouvrir && ouvrir(film)}
+      role={ouvrir ? 'button' : undefined}
+    >
+      <div className="carte-titre">{film.FILMS}</div>
+      <div className="carte-sous-titre">
+        {film['Année'] || '—'}
+        {film.Genre ? ` · ${film.Genre}` : ''}
+      </div>
+
+      {(badge || note != null) && (
+        <div className="carte-badges">
+          {note != null && <span className="badge badge-note">★ {note}/20</span>}
+          {badge && <span className="badge badge-date">{badge}</span>}
+        </div>
+      )}
+
+      {film.Oscar > 0 && (
+        <div className="carte-oscar">🏆 {film.Oscar} Oscar{film.Oscar > 1 ? 's' : ''}{film['Nomination Oscar'] ? ` · ${film['Nomination Oscar']} nom.` : ''}</div>
+      )}
+
+      <div className="carte-statuts" onClick={(e) => e.stopPropagation()}>
+        <label className={'puce' + (vu ? ' puce-active' : '')} title="Vu par Sylvain">
+          <input type="checkbox" checked={vu} onChange={() => basculerStatut(film.reference, 's')} />
+          {vu ? '✓ Vu' : 'Vu ?'}
+        </label>
+        <label className={'puce' + (envie ? ' puce-envie' : '')} title="Envie de voir">
+          <input type="checkbox" checked={envie} onChange={() => basculerStatut(film.reference, 'e')} />
+          {envie ? '★ Envie' : '☆ Envie'}
+        </label>
+      </div>
+    </div>
+  );
+}

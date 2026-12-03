@@ -1,0 +1,12 @@
+{
+  "name": "AMC — Films & Séries",
+  "short_name": "AMC",
+  "description": "Bibliothèque de films et séries de Sylvain",
+  "start_url": "/AMC/",
+  "display": "standalone",
+  "background_color": "#0d1117",
+  "theme_color": "#0d1117",
+  "icons": [
+    { "src": "/AMC/favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

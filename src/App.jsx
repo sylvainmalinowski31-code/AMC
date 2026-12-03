@@ -1,0 +1,102 @@
+import React, { useEffect, useState } from 'react';
+import { FournisseurApp, useApp } from './contexte.jsx';
+import Home from './pages/Home.jsx';
+import Catalogue from './pages/Catalogue.jsx';
+import SettingsModal from './components/SettingsModal.jsx';
+import './styles.css';
+
+const ONGLETS = [
+  { id: 'accueil', libelle: '🏠 Accueil' },
+  { id: 'films', libelle: '🎬 Films' },
+  { id: 'series', libelle: '📺 Séries' },
+];
+
+function Contenu() {
+  const ongletInitial = ['accueil', 'films', 'series'].includes(new URLSearchParams(location.search).get('page'))
+    ? new URLSearchParams(location.search).get('page')
+    : 'accueil';
+  const [onglet, setOnglet] = useState(ongletInitial);
+  const [reglagesOuverts, setReglagesOuverts] = useState(false);
+  const [films, setFilms] = useState(null);
+  const [series, setSeries] = useState(null);
+  const [erreur, setErreur] = useState(null);
+
+  const changerOnglet = (id) => {
+    setOnglet(id);
+    const url = new URL(location.href);
+    if (id === 'accueil') url.searchParams.delete('page');
+    else url.searchParams.set('page', id);
+    history.replaceState(null, '', url);
+  };
+
+  useEffect(() => {
+    Promise.all([
+      fetch('/AMC/data/films.json').then((r) => {
+        if (!r.ok) throw new Error(`films.json : HTTP ${r.status}`);
+        return r.json();
+      }),
+      fetch('/AMC/data/series.json')
+        .then((r) => (r.ok ? r.json() : []))
+        .catch(() => []),
+    ])
+      .then(([f, s]) => {
+        setFilms(f);
+        setSeries(s);
+      })
+      .catch((e) => setErreur(e.message));
+  }, []);
+
+  if (erreur) {
+    return (
+      <div className="chargement">
+        <p>⚠️ Impossible de charger les données : {erreur}</p>
+      </div>
+    );
+  }
+  if (!films) {
+    return <div className="chargement">Chargement de la bibliothèque…</div>;
+  }
+
+  return (
+    <div className="app">
+      <header className="entete">
+        <h1 className="logo" onClick={() => changerOnglet('accueil')}>AMC</h1>
+        <nav className="onglets">
+          {ONGLETS.map((o) => (
+            <button
+              key={o.id}
+              className={'onglet' + (onglet === o.id ? ' actif' : '')}
+              onClick={() => changerOnglet(o.id)}
+            >
+              {o.libelle}
+            </button>
+          ))}
+        </nav>
+        <button className="bouton-secondaire" onClick={() => setReglagesOuverts(true)}>
+          ⚙️ Réglages
+        </button>
+      </header>
+
+      <main className="principal">
+        {onglet === 'accueil' && <Home films={films} series={series} allerOnglet={changerOnglet} />}
+        {onglet === 'films' && <Catalogue type="films" items={films} />}
+        {onglet === 'series' && <Catalogue type="series" items={series} />}
+      </main>
+
+      <footer className="pied">
+        <span>{films.length.toLocaleString('fr-FR')} films · {series.length.toLocaleString('fr-FR')} séries</span>
+        <span>Sauvegarde automatique dans ce navigateur · pensez à exporter depuis les Réglages</span>
+      </footer>
+
+      {reglagesOuverts && <SettingsModal fermer={() => setReglagesOuverts(false)} />}
+    </div>
+  );
+}
+
+export default function App() {
+  return (
+    <FournisseurApp>
+      <Contenu />
+    </FournisseurApp>
+  );
+}
