@@ -20,6 +20,7 @@ function Contenu() {
   const [films, setFilms] = useState(null);
   const [series, setSeries] = useState(null);
   const [erreur, setErreur] = useState(null);
+  const { definirAlaune } = useApp();
 
   const changerOnglet = (id) => {
     setOnglet(id);
@@ -38,10 +39,14 @@ function Contenu() {
       fetch('/AMC/data/series.json')
         .then((r) => (r.ok ? r.json() : []))
         .catch(() => []),
+      fetch('/AMC/data/alaune.json')
+        .then((r) => (r.ok ? r.json() : []))
+        .catch(() => []),
     ])
-      .then(([f, s]) => {
+      .then(([f, s, a]) => {
         setFilms(f);
         setSeries(s);
+        if (a.length) definirAlaune(a);
       })
       .catch((e) => setErreur(e.message));
   }, []);

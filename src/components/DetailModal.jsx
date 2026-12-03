@@ -60,6 +60,9 @@ export default function DetailModal({ film, fermer }) {
 
         <div className="fiche">
           <Ligne label="Année" valeur={film['Année']} />
+          <Ligne label="Saisons" valeur={film.Saisons} />
+          <Ligne label="Saisons vues" valeur={film['Vu saisons']} />
+          <Ligne label="Diffusion" valeur={film.Diffusion} />
           <Ligne label="Durée" valeur={film['Durée']} />
           <Ligne label="Genre" valeur={film.Genre} />
           <Ligne label="Genre 2nd" valeur={film['Genre 2nd']} />
@@ -86,6 +89,7 @@ export default function DetailModal({ film, fermer }) {
           <Ligne label="Mots-clefs" valeur={film['MOTS CLEFS']} />
           <Ligne label="Icones" valeur={film.Icones} />
           <Ligne label="Sur le NAS" valeur={film['Disque Dur'] ? `Disque ${film['Disque Dur']} · ${film.Go} Go` : null} />
+          <Ligne label="Lien disque" valeur={film['Lien disque']} />
         </div>
       </div>
     </div>

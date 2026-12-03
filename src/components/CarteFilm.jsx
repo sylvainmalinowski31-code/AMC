@@ -19,9 +19,12 @@ export default function CarteFilm({ film, badge, enAvant, ouvrir }) {
         {film.Genre ? ` · ${film.Genre}` : ''}
       </div>
 
-      {(badge || note != null) && (
+      {(badge || note != null || film.Saisons != null) && (
         <div className="carte-badges">
           {note != null && <span className="badge badge-note">★ {note}/20</span>}
+          {film.Saisons != null && (
+            <span className="badge">{film.Saisons} saison{film.Saisons > 1 ? 's' : ''}</span>
+          )}
           {badge && <span className="badge badge-date">{badge}</span>}
         </div>
       )}
