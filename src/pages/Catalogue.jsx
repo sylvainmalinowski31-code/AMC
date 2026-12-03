@@ -114,7 +114,9 @@ export default function Catalogue({ type, items }) {
       )}
       {resultats.length === 0 && <p className="vide centre">Aucun résultat.</p>}
 
-      {selection && <DetailModal film={selection} fermer={() => setSelection(null)} />}
+      {selection && (
+        <DetailModal film={selection} fermer={() => setSelection(null)} ouvrirFilm={setSelection} />
+      )}
     </div>
   );
 }

@@ -120,7 +120,9 @@ export default function Home({ films, series, allerOnglet }) {
         </div>
       </section>
 
-      {selection && <DetailModal film={selection} fermer={() => setSelection(null)} />}
+      {selection && (
+        <DetailModal film={selection} fermer={() => setSelection(null)} ouvrirFilm={setSelection} />
+      )}
     </div>
   );
 }

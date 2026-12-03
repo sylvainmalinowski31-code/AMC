@@ -237,6 +237,20 @@ select {
 
 .raccourcis-boutons { display: flex; gap: 10px; flex-wrap: wrap; }
 
+/* ——— Films & séries liés ——— */
+.liens-bloc { border-top: 1px solid var(--bord); margin-top: 16px; padding-top: 12px; }
+.liens-bloc h3 { margin: 0 0 10px; font-size: 1rem; }
+.puces-liens { display: flex; gap: 8px; flex-wrap: wrap; }
+.puce-lien {
+  background: rgba(229, 9, 20, 0.12);
+  border-color: rgba(229, 9, 20, 0.5);
+  color: var(--texte);
+}
+.puce-lien:hover { background: rgba(229, 9, 20, 0.25); }
+.puce-serie { background: rgba(88, 166, 255, 0.12); border-color: rgba(88, 166, 255, 0.5); }
+.puce-serie:hover { background: rgba(88, 166, 255, 0.25); }
+.puce-absent { opacity: 0.55; border-style: dashed; cursor: default; }
+
 /* ——— Divers ——— */
 .chargement { text-align: center; padding: 80px 20px; color: var(--texte-secondaire); }
 .pied {

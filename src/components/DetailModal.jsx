@@ -1,6 +1,7 @@
 import React from 'react';
 import { useApp } from '../contexte.jsx';
 import { appliquerModele, urlNasValide, cheminNas } from '../lib/nas.js';
+import { liensDe } from '../lib/liens.js';
 
 function Ligne({ label, valeur }) {
   if (valeur == null || valeur === '' || valeur === '/') return null;
@@ -12,10 +13,11 @@ function Ligne({ label, valeur }) {
   );
 }
 
-export default function DetailModal({ film, fermer }) {
+export default function DetailModal({ film, fermer, ouvrirFilm }) {
   const { reglages, estVu, estEnvie, basculerStatut } = useApp();
   const urlNas = appliquerModele(reglages.nasModele, film);
   const chemin = cheminNas(reglages.nasChemin, film);
+  const liens = liensDe(film);
 
   const copierChemin = async () => {
     try {
@@ -91,6 +93,30 @@ export default function DetailModal({ film, fermer }) {
           <Ligne label="Sur le NAS" valeur={film['Disque Dur'] ? `Disque ${film['Disque Dur']} · ${film.Go} Go` : null} />
           <Ligne label="Lien disque" valeur={film['Lien disque']} />
         </div>
+
+        {liens.length > 0 && (
+          <div className="liens-bloc">
+            <h3>🔗 Films & séries liés</h3>
+            <div className="puces-liens">
+              {liens.map((l, i) =>
+                l.item ? (
+                  <button
+                    key={i}
+                    className={'puce puce-lien' + (l.type === 'serie' ? ' puce-serie' : '')}
+                    title={l.type === 'serie' ? 'Série — ouvrir la fiche' : 'Film — ouvrir la fiche'}
+                    onClick={() => ouvrirFilm && ouvrirFilm(l.item)}
+                  >
+                    {l.type === 'serie' ? '📺 ' : '🎬 '}{l.nom}
+                  </button>
+                ) : (
+                  <span key={i} className="puce puce-absent" title="Correspondance exacte introuvable dans la base">
+                    {l.nom}
+                  </span>
+                )
+              )}
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

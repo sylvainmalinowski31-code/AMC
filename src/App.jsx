@@ -3,6 +3,7 @@ import { FournisseurApp, useApp } from './contexte.jsx';
 import Home from './pages/Home.jsx';
 import Catalogue from './pages/Catalogue.jsx';
 import SettingsModal from './components/SettingsModal.jsx';
+import { construireIndexLiens } from './lib/liens.js';
 import './styles.css';
 
 const ONGLETS = [
@@ -46,6 +47,7 @@ function Contenu() {
       .then(([f, s, a]) => {
         setFilms(f);
         setSeries(s);
+        construireIndexLiens(f, s);
         if (a.length) definirAlaune(a);
       })
       .catch((e) => setErreur(e.message));
