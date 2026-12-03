@@ -31,11 +31,26 @@ export default function DetailModal({ film, fermer, ouvrirFilm }) {
   return (
     <div className="modale" onClick={fermer}>
       <div className="modale-contenu" onClick={(e) => e.stopPropagation()}>
-        <button className="fermer" onClick={fermer}>✕</button>
-        <h2>{film.FILMS}</h2>
-        {film['Titre original'] && film['Titre original'] !== film.FILMS && (
-          <p className="titre-original">{film['Titre original']}</p>
+        {film.bande && (
+          <div
+            className="modale-bande"
+            style={{ backgroundImage: `url(${film.bande})` }}
+          />
         )}
+        <div className="modale-entete">
+          {film.affiche && (
+            <img className="modale-affiche" src={film.affiche} alt={`Affiche : ${film.FILMS}`} />
+          )}
+          <div className="modale-titres">
+            <button className="fermer" onClick={fermer}>✕</button>
+            <h2>{film.FILMS}</h2>
+            {film['Titre original'] && film['Titre original'] !== film.FILMS && (
+              <p className="titre-original">{film['Titre original']}</p>
+            )}
+          </div>
+        </div>
+
+        {film.synopsis && <p className="synopsis">{film.synopsis}</p>}
 
         <div className="modale-statuts">
           <label className={'puce' + (estVu(film, 's') ? ' puce-active' : '')}>
@@ -72,6 +87,7 @@ export default function DetailModal({ film, fermer, ouvrirFilm }) {
           <Ligne label="Acteurs" valeur={film.Acteur} />
           <Ligne label="Compositeur" valeur={film.Compositeur} />
           <Ligne label="Note IMDb" valeur={film['Note_IMDB'] != null ? `${film['Note_IMDB']}/20` : null} />
+          <Ligne label="Note TMDB" valeur={film.note_tmdb != null ? `${film.note_tmdb}/10` : null} />
           <Ligne label="Ma note" valeur={film['Ma note'] != null ? `${film['Ma note']}/20` : null} />
           <Ligne label="Classement IMDb" valeur={film['IMDB_rang']} />
           <Ligne label="Ma critique" valeur={film['Ma critique']} />

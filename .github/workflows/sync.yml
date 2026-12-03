@@ -21,11 +21,15 @@ jobs:
           node-version: 20
       - name: Lire le Sheet et convertir
         run: node scripts/sync-sheet.mjs
+      - name: Enrichissement TMDB (affiches, synopsis)
+        env:
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+        run: node scripts/tmdb-enrich.mjs
       - name: Commit et déploiement si changements
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add public/data
+          git add public/data scripts/tmdb-cache.json
           if git diff --cached --quiet; then
             echo "Aucun changement dans le Sheet"
           else

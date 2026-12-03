@@ -92,7 +92,7 @@ function Contenu() {
 
       <footer className="pied">
         <span>{films.length.toLocaleString('fr-FR')} films · {series.length.toLocaleString('fr-FR')} séries</span>
-        <span>Sauvegarde automatique dans ce navigateur · pensez à exporter depuis les Réglages</span>
+        <span>Affiches et synopsis : <a href="https://www.themoviedb.org/" target="_blank" rel="noopener noreferrer">TMDB</a> · pensez à exporter vos statuts depuis les Réglages</span>
       </footer>
 
       {reglagesOuverts && <SettingsModal fermer={() => setReglagesOuverts(false)} />}

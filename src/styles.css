@@ -125,16 +125,39 @@ select {
   background: var(--fond-carte);
   border: 1px solid var(--bord);
   border-radius: 12px;
-  padding: 14px;
+  overflow: hidden;
   cursor: pointer;
   transition: transform 0.12s, background 0.12s;
   display: flex;
   flex-direction: column;
-  gap: 8px;
 }
 .carte:hover { background: var(--fond-carte-survol); transform: translateY(-2px); }
 .carte-une { border-color: var(--accent-2); box-shadow: 0 0 14px rgba(245, 197, 24, 0.15); }
 .carte-vu { opacity: 0.65; }
+
+.carte-affiche { position: relative; aspect-ratio: 2 / 3; background: #0a0e13; }
+.carte-affiche img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.affiche-vide {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.2rem;
+  background: linear-gradient(160deg, #1a212b, #10151c);
+}
+.note-tmdb {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  background: rgba(0, 0, 0, 0.75);
+  color: var(--accent-2);
+  font-size: 0.75rem;
+  padding: 2px 7px;
+  border-radius: 20px;
+}
+
+.carte-corps { padding: 12px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
 .carte-titre { font-weight: 600; line-height: 1.3; }
 .carte-sous-titre { color: var(--texte-secondaire); font-size: 0.85rem; }
 .carte-badges { display: flex; gap: 6px; flex-wrap: wrap; }
@@ -211,6 +234,22 @@ select {
   cursor: pointer;
 }
 .titre-original { color: var(--texte-secondaire); font-style: italic; margin-top: -8px; }
+.modale-bande {
+  height: 150px;
+  margin: -24px -24px 14px;
+  background-size: cover;
+  background-position: center top;
+  border-bottom: 1px solid var(--bord);
+}
+.modale-entete { display: flex; gap: 16px; margin-bottom: 12px; }
+.modale-affiche {
+  width: 110px;
+  border-radius: 8px;
+  flex-shrink: 0;
+}
+.modale-titres { flex: 1; padding-right: 28px; }
+.modale-titres .fermer { top: 8px; right: 8px; }
+.synopsis { color: var(--texte); font-size: 0.92rem; line-height: 1.5; }
 .modale-statuts { margin: 14px 0; }
 .modale-actions { display: flex; gap: 8px; margin: 12px 0 18px; flex-wrap: wrap; }
 

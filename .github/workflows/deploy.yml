@@ -23,6 +23,10 @@ jobs:
         with:
           node-version: 20
           cache: npm
+      - name: Enrichissement TMDB (affiches, synopsis)
+        env:
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+        run: node scripts/tmdb-enrich.mjs
       - run: npm ci
       - run: npm run build
       - uses: actions/upload-pages-artifact@v3
