@@ -11,13 +11,13 @@
 const NAS_PARTAGE = 'https://192-168-1-57.dh2300-b20b-jokk.lan.ug.link:9443/filemgr/share-download/?id=';
 
 export const DOSSIERS_GENRE = {
-  'Action, Aventure': NAS_PARTAGE + '3bdb229b6d0c4673be15de75b19fc11b',
-  'Animation': NAS_PARTAGE + '40842ecd5be1449fba41eef4e980c5ed',
-  'Comédie': NAS_PARTAGE + '6bf4b67f175946b08ef687b224e8db80',
-  'Comédie dramatique': NAS_PARTAGE + '260204b0fd534e44a1fe3e6a278dfb10',
-  'Documentaire': NAS_PARTAGE + 'fffcb5ffac264051ae3b89d3f28048da',
-  'Drame': NAS_PARTAGE + '0099a5f8d8db4280ac19574881a0ff47',
-  'Fantastique, Fiction': NAS_PARTAGE + '0b39e4cf9df14a058b6199b0eab37e35',
+  'Action, Aventure': NAS_PARTAGE + '936c29e53a9541f1950773d8a9adccb8',
+  'Animation': NAS_PARTAGE + 'c0912e1338584b008c2a7660fee760e4',
+  'Comédie': NAS_PARTAGE + '84dcfce7413748ab8ed05216fb962df3',
+  'Comédie dramatique': NAS_PARTAGE + 'fee0be93616143b18ce7c9ce0bbfe6f3',
+  'Documentaire': NAS_PARTAGE + '8a0077a18cb0414088508788598790d3',
+  'Drame': NAS_PARTAGE + '22b81b49729e4bc6a045f74ccc3cd67d',
+  'Fantastique, Fiction': NAS_PARTAGE + '8c5501f4a9e749a292f1fcf7cf3c7d3a',
   'Guerre': NAS_PARTAGE + 'ef7409ce154447d99e3c631180cea83c',
   'Horreur, Thriller': NAS_PARTAGE + '18246bc53c5c4c3d8b497a368a5d870b',
   'Musical': NAS_PARTAGE + '8d15fba57b034309b2139ce26680aee4',
