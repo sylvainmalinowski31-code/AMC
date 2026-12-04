@@ -8,6 +8,7 @@
 
 let INDEX = null;
 let FRANCHISES = null;
+let PAR_REFERENCE = null;
 
 export function normaliserTitre(t) {
   return String(t || '')
@@ -24,16 +25,26 @@ export function normaliserTitre(t) {
 export function construireIndexLiens(films, series) {
   INDEX = new Map();
   FRANCHISES = new Set();
+  PAR_REFERENCE = new Map();
   const ajouter = (item) => {
     const cle = normaliserTitre(item.FILMS);
     if (!cle) return;
     if (!INDEX.has(cle)) INDEX.set(cle, []);
     INDEX.get(cle).push(item);
     if (item.Franchise) FRANCHISES.add(normaliserTitre(item.Franchise));
+    if (item.reference) PAR_REFERENCE.set(String(item.reference).trim(), item);
   };
   (films || []).forEach(ajouter);
   (series || []).forEach(ajouter);
   return INDEX;
+}
+
+/** Une référence du tableau : « F » ou « S » + année… (ex. F2021F-F0011, S2008DRA0001) */
+const REXP_REFERENCE = /^[FS]\d{4}[A-Z0-9À-ÖØ-Þ-]*-?\d{1,5}$/i;
+
+function estReference(nom) {
+  const s = String(nom || '').trim().toUpperCase();
+  return REXP_REFERENCE.test(s) && PAR_REFERENCE.has(s) ? s : null;
 }
 
 /**
@@ -97,6 +108,23 @@ export function liensDe(item) {
     typeCourant = segment.typeApres;
     for (const groupe of segment.groupes) {
       const { nom, typeVoulu } = groupe;
+      if (!nom) continue;
+
+      // 1) lien par référence (F2021F-F0011, S2008DRA0001…) : exact, aucune ambiguïté
+      const ref = estReference(nom);
+      if (ref) {
+        const cible = PAR_REFERENCE.get(ref);
+        if (cible && cible.reference !== item.reference) {
+          resultat.push({
+            nom: String(cible.FILMS),
+            item: cible,
+            type: cible.type === 'serie' ? 'serie' : 'film',
+            parReference: true,
+          });
+        }
+        continue;
+      }
+
       const cle = normaliserTitre(nom);
       if (!cle) continue;
 
