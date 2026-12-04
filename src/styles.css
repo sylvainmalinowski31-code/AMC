@@ -197,6 +197,8 @@ select {
 }
 .badge-date { background: rgba(46, 160, 67, 0.18); color: #7ee787; }
 .badge-g2 { background: rgba(88, 166, 255, 0.15); color: #79b8ff; }
+.badge-nas { background: rgba(63, 185, 80, 0.15); color: #7ee787; }
+.bouton-nas-direct { background: rgba(63, 185, 80, 0.15); border-color: rgba(63, 185, 80, 0.5); }
 .carte-oscar { font-size: 0.8rem; color: var(--accent-2); }
 
 /* ——— Puces de statut ——— */

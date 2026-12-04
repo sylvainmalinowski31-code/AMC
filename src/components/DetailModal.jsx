@@ -64,7 +64,11 @@ export default function DetailModal({ film, fermer, ouvrirFilm }) {
         </div>
 
         <div className="modale-actions">
-          {urlNasValide(reglages.nasModele) ? (
+          {String(film['Lien NAS'] || '').trim() ? (
+            <a className="bouton bouton-nas-direct" href={String(film['Lien NAS']).trim()} target="_blank" rel="noopener noreferrer">
+              💾 Ouvrir le fichier sur le NAS
+            </a>
+          ) : urlNasValide(reglages.nasModele) ? (
             <a className="bouton" href={urlNas} target="_blank" rel="noopener noreferrer">
               ▶ Ouvrir sur le NAS
             </a>

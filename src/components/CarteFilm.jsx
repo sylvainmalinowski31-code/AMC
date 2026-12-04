@@ -39,6 +39,7 @@ export default function CarteFilm({ film, badge, enAvant, ouvrir, genreSecondair
         {(badge || note != null || film.Saisons != null) && (
           <div className="carte-badges">
             {note != null && <span className="badge badge-note">★ {note}/20</span>}
+            {String(film['Lien NAS'] || '').trim() && <span className="badge badge-nas">💾 NAS</span>}
             {genreSecondaire && <span className="badge badge-g2">Genre 2</span>}
             {film.Saisons != null && (
               <span className="badge">{film.Saisons} saison{film.Saisons > 1 ? 's' : ''}</span>
