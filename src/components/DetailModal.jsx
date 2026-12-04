@@ -1,6 +1,6 @@
 import React from 'react';
 import { useApp } from '../contexte.jsx';
-import { appliquerModele, urlNasValide, cheminNas } from '../lib/nas.js';
+import { appliquerModele, urlNasValide, cheminNas, DOSSIERS_GENRE } from '../lib/nas.js';
 import { liensDe } from '../lib/liens.js';
 
 function Ligne({ label, valeur }) {
@@ -18,6 +18,9 @@ export default function DetailModal({ film, fermer, ouvrirFilm }) {
   const urlNas = appliquerModele(reglages.nasModele, film);
   const chemin = cheminNas(reglages.nasChemin, film);
   const liens = liensDe(film);
+  const lienDirect = String(film['Lien NAS'] || '').trim();
+  const genre = String(film.Genre || '').trim();
+  const dossierGenre = DOSSIERS_GENRE[genre] || '';
 
   const copierChemin = async () => {
     try {
@@ -64,9 +67,13 @@ export default function DetailModal({ film, fermer, ouvrirFilm }) {
         </div>
 
         <div className="modale-actions">
-          {String(film['Lien NAS'] || '').trim() ? (
-            <a className="bouton bouton-nas-direct" href={String(film['Lien NAS']).trim()} target="_blank" rel="noopener noreferrer">
+          {lienDirect ? (
+            <a className="bouton bouton-nas-direct" href={lienDirect} target="_blank" rel="noopener noreferrer">
               💾 Ouvrir le fichier sur le NAS
+            </a>
+          ) : dossierGenre ? (
+            <a className="bouton bouton-nas-direct" href={dossierGenre} target="_blank" rel="noopener noreferrer">
+              📁 Dossier {genre} sur le NAS
             </a>
           ) : urlNasValide(reglages.nasModele) ? (
             <a className="bouton" href={urlNas} target="_blank" rel="noopener noreferrer">
