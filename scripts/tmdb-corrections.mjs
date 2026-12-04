@@ -13,6 +13,9 @@ if (!KEY) {
   console.log('TMDB_API_KEY absente.');
   process.exit(0);
 }
+// ID du tableau v2 (copie de travail de Sylvain) — peut être remplacé par --sheet <id>
+const SHEET_ID_V2 = '1aAnqsz2k03iZSWf9Ge725rJqUZMGU5d7Olxp8OBayn4';
+const GID_FILMS = '0';
 const LIMITE = process.argv.includes('--limite')
   ? parseInt(process.argv[process.argv.indexOf('--limite') + 1], 10)
   : Infinity;
@@ -61,14 +64,70 @@ function dateSortieVideo(data) {
 }
 
 const films = JSON.parse(readFileSync('public/data/films.json', 'utf-8'));
+
+// ——— Lecture de l'état ACTUEL du tableau v2 (Google Sheet, onglet FILMS) ———
+function parseCSV(texte) {
+  const lignes = [];
+  let ligne = [], champ = '', entreGuillemets = false;
+  for (let i = 0; i < texte.length; i++) {
+    const c = texte[i];
+    if (entreGuillemets) {
+      if (c === '"') {
+        if (texte[i + 1] === '"') { champ += '"'; i++; }
+        else entreGuillemets = false;
+      } else champ += c;
+    } else if (c === '"') entreGuillemets = true;
+    else if (c === ',') { ligne.push(champ); champ = ''; }
+    else if (c === '\n') { ligne.push(champ); lignes.push(ligne); ligne = []; champ = ''; }
+    else if (c === '\r') { /* ignoré */ }
+    else champ += c;
+  }
+  if (champ !== '' || ligne.length) { ligne.push(champ); lignes.push(ligne); }
+  return lignes;
+}
+
+async function etatV2() {
+  const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID_V2}/export?format=csv&gid=${GID_FILMS}`;
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`Export CSV v2 : HTTP ${res.status}`);
+  const lignes = parseCSV(await res.text());
+  const entetes = lignes[0].map((e) => e.trim());
+  const iRef = entetes.indexOf('reference');
+  const iTitre = entetes.indexOf('FILMS');
+  // en-tête parfois dégradé (« Sortie dvd  blu ray  streaming ») : détection souple
+  const iDate = entetes.findIndex((e) => /^Sortie dvd/i.test(e));
+  const iAct = entetes.indexOf('Acteurs');
+  if (iRef < 0 || iDate < 0 || iAct < 0) throw new Error('Colonnes attendues introuvables dans la v2');
+  const map = new Map();
+  const norm = (s) => {
+    s = (s == null ? '' : String(s)).trim();
+    return !s || s === '/' || s === '-' ? '' : s;
+  };
+  for (let i = 1; i < lignes.length; i++) {
+    const r = lignes[i];
+    const ref = (r[iRef] || '').trim();
+    if (!ref) continue;
+    map.set(ref, {
+      titre: (r[iTitre] || '').trim(),
+      date: norm(r[iDate]),
+      acteurs: norm(r[iAct]),
+    });
+  }
+  return map;
+}
+
+const etat = await etatV2();
 const lignes = [];
 let traite = 0;
+let refsAbsentes = 0;
 
 for (const f of films) {
   if (traite >= LIMITE) break;
   if (!f.tmdb) continue;
-  const sansDate = !f['Sortie dvd / blu ray / streaming'];
-  const sansActeurs = !f.Acteur;
+  const v = etat.get(f.reference);
+  if (!v) { refsAbsentes++; continue; }
+  const sansDate = !v.date;
+  const sansActeurs = !v.acteurs;
   if (!sansDate && !sansActeurs && !TOUT) continue;
 
   traite++;
@@ -79,7 +138,7 @@ for (const f of films) {
     if (date) {
       lignes.push({
         reference: f.reference,
-        titre: String(f.FILMS),
+        titre: v.titre || String(f.FILMS),
         colonne: 'Sortie dvd / blu ray / streaming (U)',
         valeur_actuelle: '',
         proposition: date,
@@ -94,15 +153,17 @@ for (const f of films) {
     if (cast.length) {
       lignes.push({
         reference: f.reference,
-        titre: String(f.FILMS),
+        titre: v.titre || String(f.FILMS),
         colonne: 'Acteurs (H)',
-        valeur_actuelle: String(f.Acteur || '').slice(0, 60),
+        valeur_actuelle: String(v.acteurs || '').slice(0, 60),
         proposition: cast.join(', '),
         fiabilite: 'haute (TMDB)',
       });
     }
   }
 }
+
+if (refsAbsentes) console.log(`refs absentes de la v2 (ignorées) : ${refsAbsentes}`);
 
 const csv = ['reference;titre;colonne;valeur_actuelle;proposition;fiabilite'];
 for (const l of lignes) {
