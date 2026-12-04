@@ -5,6 +5,21 @@ import DetailModal from '../components/DetailModal.jsx';
 
 const PAS = 60;
 
+// Les 11 catégories de genre du tableau (ordre de Sylvain)
+const GENRES = [
+  'Action, Aventure',
+  'Animation',
+  'Comédie',
+  'Comédie dramatique',
+  'Documentaire',
+  'Drame',
+  'Fantastique, Fiction',
+  'Guerre',
+  'Horreur, Thriller',
+  'Musical',
+  'Western',
+];
+
 export default function Catalogue({ type, items }) {
   const { statuts } = useApp();
   const [recherche, setRecherche] = useState('');
@@ -17,30 +32,29 @@ export default function Catalogue({ type, items }) {
 
   const estCatalogueSeries = type === 'series';
 
-  const genres = useMemo(() => {
-    const s = new Set();
+  const champStatut = (it, qui) => {
+    const st = statuts[it.reference];
+    return st ? st[qui] : qui === 's' ? it['VU Sylvain'] : it['VU Jess'];
+  };
+
+  // compteurs pour les puces de filtre rapide
+  const compteurs = useMemo(() => {
+    let vu = 0, envie = 0;
     for (const it of items) {
-      (it.Genre || '').split(',').forEach((g) => {
-        const t = g.trim();
-        if (t) s.add(t);
-      });
+      if (champStatut(it, 's')) vu++;
+      if ((statuts[it.reference] || {}).e) envie++;
     }
-    return [...s].sort((a, b) => a.localeCompare(b, 'fr'));
-  }, [items]);
+    return { tout: items.length, vu, pasVu: items.length - vu, envie };
+  }, [items, statuts]);
 
   const resultats = useMemo(() => {
     const terme = lance.trim().toLowerCase();
-    const champStatut = (it, qui) => {
-      const st = statuts[it.reference];
-      return st ? st[qui] : qui === 's' ? it['VU Sylvain'] : it['VU Jess'];
-    };
 
-    let res = items.filter((it) => {
+    const res = items.filter((it) => {
       if (filtreVu === 'vuS' && !champStatut(it, 's')) return false;
       if (filtreVu === 'pasVuS' && champStatut(it, 's')) return false;
-      if (filtreVu === 'vuJ' && !champStatut(it, 'j')) return false;
       if (filtreVu === 'envie' && !(statuts[it.reference] || {}).e) return false;
-      if (filtreGenre && !(it.Genre || '').toLowerCase().includes(filtreGenre.toLowerCase())) return false;
+      if (filtreGenre && it.Genre !== filtreGenre && it['Genre 2nd'] !== filtreGenre) return false;
       if (terme) {
         const champs = [it.FILMS, it['Titre original'], it.Genre, it['Genre 2nd'], it.Réalisateur, it.Acteur, it.Franchise, it['MOTS CLEFS'], it.Pays, it.Style];
         if (!champs.some((c) => c && String(c).toLowerCase().includes(terme))) return false;
@@ -48,13 +62,16 @@ export default function Catalogue({ type, items }) {
       return true;
     });
 
-    res = [...res].sort((a, b) => {
+    const triNormal = (a, b) => {
       if (tri === 'annee') return (b['Année'] || 0) - (a['Année'] || 0);
       if (tri === 'note') return (b['Note_IMDB'] || 0) - (a['Note_IMDB'] || 0);
       if (tri === 'maNote') return (b['Ma note'] || 0) - (a['Ma note'] || 0);
       return String(a.FILMS || '').localeCompare(String(b.FILMS || ''), 'fr');
-    });
-    return res;
+    };
+
+    // genre sélectionné : les œuvres du genre 1 d'abord, puis celles du genre 2nd
+    const clefGenre = (it) => (it.Genre === filtreGenre ? 0 : 1);
+    return [...res].sort((a, b) => (filtreGenre ? clefGenre(a) - clefGenre(b) || triNormal(a, b) : triNormal(a, b)));
   }, [items, statuts, lance, filtreVu, filtreGenre, tri]);
 
   const visibles = resultats.slice(0, limite);
@@ -72,16 +89,9 @@ export default function Catalogue({ type, items }) {
         />
         <button className="bouton" onClick={() => (setLance(recherche), setLimite(PAS))}>Rechercher</button>
 
-        <select value={filtreVu} onChange={(e) => (setFiltreVu(e.target.value), setLimite(PAS))}>
-          <option value="tous">Tous</option>
-          <option value="vuS">Vu</option>
-          <option value="pasVuS">Pas vu</option>
-          <option value="envie">Envie de voir</option>
-        </select>
-
         <select value={filtreGenre} onChange={(e) => (setFiltreGenre(e.target.value), setLimite(PAS))}>
           <option value="">Tous les genres</option>
-          {genres.map((g) => <option key={g} value={g}>{g}</option>)}
+          {GENRES.map((g) => <option key={g} value={g}>{g}</option>)}
         </select>
 
         <select value={tri} onChange={(e) => setTri(e.target.value)}>
@@ -92,16 +102,34 @@ export default function Catalogue({ type, items }) {
         </select>
       </div>
 
+      <div className="chips-filtre">
+        <button className={'chips-filtre-puce' + (filtreVu === 'tous' ? ' active' : '')} onClick={() => (setFiltreVu('tous'), setLimite(PAS))}>
+          Tout <span className="chips-compte">{compteurs.tout.toLocaleString('fr-FR')}</span>
+        </button>
+        <button className={'chips-filtre-puce vu' + (filtreVu === 'vuS' ? ' active' : '')} onClick={() => (setFiltreVu('vuS'), setLimite(PAS))}>
+          ✓ Vu <span className="chips-compte">{compteurs.vu.toLocaleString('fr-FR')}</span>
+        </button>
+        <button className={'chips-filtre-puce' + (filtreVu === 'pasVuS' ? ' active' : '')} onClick={() => (setFiltreVu('pasVuS'), setLimite(PAS))}>
+          Pas vu <span className="chips-compte">{compteurs.pasVu.toLocaleString('fr-FR')}</span>
+        </button>
+        <button className={'chips-filtre-puce envie' + (filtreVu === 'envie' ? ' active' : '')} onClick={() => (setFiltreVu('envie'), setLimite(PAS))}>
+          ★ Envie <span className="chips-compte">{compteurs.envie.toLocaleString('fr-FR')}</span>
+        </button>
+      </div>
+
       <p className="compte-resultats">
         {resultats.length.toLocaleString('fr-FR')} résultat{resultats.length > 1 ? 's' : ''}
-        {estCatalogueSeries && resultats.length === 0 && (
-          <span className="note-series"> — La page séries est prête ! Il reste à importer les données des séries depuis le tableau.</span>
-        )}
+        {filtreGenre && resultats.length > 0 && ' — genre principal d’abord, puis genre secondaire'}
       </p>
 
       <div className="grille">
         {visibles.map((it) => (
-          <CarteFilm key={it.reference || it.FILMS} film={it} ouvrir={setSelection} />
+          <CarteFilm
+            key={it.reference || it.FILMS}
+            film={it}
+            ouvrir={setSelection}
+            genreSecondaire={filtreGenre !== '' && it.Genre !== filtreGenre}
+          />
         ))}
       </div>
 

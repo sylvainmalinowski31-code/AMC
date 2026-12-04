@@ -1,11 +1,12 @@
 import React from 'react';
 import { useApp } from '../contexte.jsx';
 
-export default function CarteFilm({ film, badge, enAvant, ouvrir }) {
+export default function CarteFilm({ film, badge, enAvant, ouvrir, genreSecondaire }) {
   const { estVu, estEnvie, basculerStatut } = useApp();
   const vu = estVu(film, 's');
   const envie = estEnvie(film);
   const note = film['Note_IMDB'] ?? film['Ma note'];
+  const maNote = film['Ma note'];
 
   return (
     <div
@@ -19,6 +20,7 @@ export default function CarteFilm({ film, badge, enAvant, ouvrir }) {
         ) : (
           <div className="affiche-vide">🎞️</div>
         )}
+        {maNote != null && <span className="note-perso" title="Ma note">Ma note · {maNote}/20</span>}
         {film.note_tmdb != null && <span className="note-tmdb">★ {film.note_tmdb}</span>}
       </div>
 
@@ -27,11 +29,13 @@ export default function CarteFilm({ film, badge, enAvant, ouvrir }) {
         <div className="carte-sous-titre">
           {film['Année'] || '—'}
           {film.Genre ? ` · ${film.Genre}` : ''}
+          {film['Genre 2nd'] ? ` + ${film['Genre 2nd']}` : ''}
         </div>
 
         {(badge || note != null || film.Saisons != null) && (
           <div className="carte-badges">
             {note != null && <span className="badge badge-note">★ {note}/20</span>}
+            {genreSecondaire && <span className="badge badge-g2">Genre 2</span>}
             {film.Saisons != null && (
               <span className="badge">{film.Saisons} saison{film.Saisons > 1 ? 's' : ''}</span>
             )}
