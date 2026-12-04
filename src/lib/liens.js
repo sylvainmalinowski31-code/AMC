@@ -1,17 +1,21 @@
 // ——— Colonne « Liens » : films et séries reliés ———
-// La colonne contient des noms libres, séparés par des virgules, parfois
-// approximatifs. On construit un index des titres (films + séries) et on
-// recherche chaque nom avec correspondance souple.
+// Convention :
+//   - un nom simple pointe vers une œuvre (film OU série), résolue par le titre ;
+//   - préfixe optionnel #FILMS ou #SÉRIES pour lever une ambiguïté quand un
+//     film et une série portent le même titre ;
+//   - les liens vers soi-même et les noms de franchises (héritage de l'ancienne
+//     organisation) sont ignorés automatiquement.
 
 let INDEX = null;
+let FRANCHISES = null;
 
 export function normaliserTitre(t) {
   return String(t || '')
     .toLowerCase()
     .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '') // accents
+    .replace(/[\u0300-\u036f]/g, '')
     .replace(/[''«»]/g, ' ')
-    .replace(/[^a-z0-9]+/g, ' ')
+    .replace(/[^a-z0-9#]+/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
 }
@@ -19,11 +23,13 @@ export function normaliserTitre(t) {
 /** À appeler une fois après le chargement des données. */
 export function construireIndexLiens(films, series) {
   INDEX = new Map();
+  FRANCHISES = new Set();
   const ajouter = (item) => {
     const cle = normaliserTitre(item.FILMS);
     if (!cle) return;
     if (!INDEX.has(cle)) INDEX.set(cle, []);
     INDEX.get(cle).push(item);
+    if (item.Franchise) FRANCHISES.add(normaliserTitre(item.Franchise));
   };
   (films || []).forEach(ajouter);
   (series || []).forEach(ajouter);
@@ -31,40 +37,110 @@ export function construireIndexLiens(films, series) {
 }
 
 /**
- * Retourne les liens d'un item : [{ nom, item | null }]
- * item = l'œuvre correspondante (film ou série), ou null si introuvable.
+ * Analyse un segment (entre virgules) de la colonne Liens.
+ * Le préfixe #FILMS / #SÉRIES change le type des noms qui le suivent :
+ *   « Film A, Film B #SÉRIES Série X » → Film A et B = films, Série X = série
+ * Retourne { groupes: [{nom, type}], typeApres } — typeApres vaut pour la suite.
+ */
+function analyserSegment(brut, typeCourant) {
+  let typeApres = typeCourant;
+  const groupes = [];
+  let texte = [];
+  let typeGroupe = typeCourant;
+  const tokens = String(brut || '').trim().split(/\s+/);
+  for (const tk of tokens) {
+    const t = tk
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z0-9#]/g, '');
+    let type = null;
+    if (t === '#film' || t === '#films') type = 'film';
+    else if (t === '#serie' || t === '#series') type = 'serie';
+    if (type) {
+      if (texte.length) groupes.push({ nom: texte.join(' '), typeVoulu: typeGroupe });
+      texte = [];
+      typeGroupe = type;
+      typeApres = type;
+    } else {
+      texte.push(tk);
+    }
+  }
+  if (texte.length) groupes.push({ nom: texte.join(' '), typeVoulu: typeGroupe });
+  return { groupes, typeApres };
+}
+
+/** Recherche souple par type : clés qui se recouvrent (ex. « Harry Potter » -> « Harry Potter à l'école des sorciers »). */
+function chercherParType(cle, typeVoulu) {
+  const test = (m) => (m.type === 'serie' ? 'serie' : 'film') === typeVoulu;
+  for (const [k, v] of INDEX) {
+    if (k === cle) continue;
+    if (k.startsWith(cle) || cle.startsWith(k)) {
+      const bons = v.filter(test);
+      if (bons.length) return bons;
+    }
+  }
+  return null;
+}
+
+/**
+ * Retourne les liens exploitables d'un item : [{ nom, item, type }]
+ * Les liens sans correspondance utilisable (soi-même, franchise, fantôme)
+ * ne sont pas retournés.
  */
 export function liensDe(item) {
   if (!INDEX || !item || !item.Liens) return [];
-  const noms = String(item.Liens)
-    .split(',')
-    .map((s) => s.trim())
-    .filter(Boolean);
-
   const resultat = [];
-  for (const nom of noms) {
-    const cle = normaliserTitre(nom);
-    if (!cle) continue;
-    let matches = INDEX.get(cle);
-    if (!matches) {
-      // correspondance souple : l'un commence par l'autre
-      for (const [k, v] of INDEX) {
-        if (k.startsWith(cle) || cle.startsWith(k)) {
-          matches = v;
-          break;
+  let typeCourant = null;
+  for (const brut of String(item.Liens).split(',')) {
+    const segment = analyserSegment(brut, typeCourant);
+    typeCourant = segment.typeApres;
+    for (const groupe of segment.groupes) {
+      const { nom, typeVoulu } = groupe;
+      const cle = normaliserTitre(nom);
+      if (!cle) continue;
+
+      let matches = INDEX.get(cle);
+      if (!matches) {
+        // correspondance souple : l'un commence par l'autre
+        for (const [k, v] of INDEX) {
+          if (k.startsWith(cle) || cle.startsWith(k)) {
+            matches = v;
+            break;
+          }
         }
       }
-    }
-    if (matches && matches.length) {
-      const tries = [...matches].sort((a, b) => (b['Ma note'] || 0) - (a['Ma note'] || 0));
-      let cible = tries[0];
-      if (cible.reference === item.reference && tries.length > 1) cible = tries[1];
-      if (cible.reference !== item.reference) {
-        resultat.push({ nom, item: cible, type: cible.type === 'serie' ? 'serie' : 'film' });
-        continue;
+      if (!matches) continue; // nom fantôme : on n'affiche rien
+
+      let cible = null;
+      if (typeVoulu) {
+        const duBonType = matches.filter(
+          (m) => (m.type === 'serie' ? 'serie' : 'film') === typeVoulu
+        );
+        if (duBonType.length) {
+          cible = [...duBonType].sort((a, b) => (b['Ma note'] || 0) - (a['Ma note'] || 0))[0];
+        } else {
+          // ex. « #FILMS Harry Potter » depuis la série : chercher les films qui commencent par ce titre
+          const alternatifs = chercherParType(cle, typeVoulu);
+          if (alternatifs) cible = alternatifs[0];
+        }
+      } else if (matches.length > 1) {
+        // ambigu : préférer la mieux notée
+        cible = [...matches].sort((a, b) => (b['Ma note'] || 0) - (a['Ma note'] || 0))[0];
+      } else {
+        cible = matches[0];
       }
+      if (!cible) continue;
+
+      // lien vers soi-même sans alternative : ignoré
+      if (cible.reference === item.reference) continue;
+
+      resultat.push({
+        nom,
+        item: cible,
+        type: cible.type === 'serie' ? 'serie' : 'film',
+      });
     }
-    resultat.push({ nom, item: null });
   }
   return resultat;
 }
