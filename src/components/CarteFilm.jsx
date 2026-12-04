@@ -18,7 +18,11 @@ export default function CarteFilm({ film, badge, enAvant, ouvrir, genreSecondair
         {film.affiche ? (
           <img src={film.affiche} loading="lazy" alt={`Affiche : ${film.FILMS}`} />
         ) : (
-          <div className="affiche-vide">🎞️</div>
+          <div className="affiche-vide">
+            <span className="affiche-vide-icone">🎞️</span>
+            <span className="affiche-vide-titre">{film.FILMS}</span>
+            {film['Année'] ? <span className="affiche-vide-annee">{film['Année']}</span> : null}
+          </div>
         )}
         {maNote != null && <span className="note-perso" title="Ma note">Ma note · {maNote}/20</span>}
         {film.note_tmdb != null && <span className="note-tmdb">★ {film.note_tmdb}</span>}
