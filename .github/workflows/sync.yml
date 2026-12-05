@@ -24,7 +24,12 @@ jobs:
       - name: Enrichissement TMDB (affiches, synopsis)
         env:
           TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
-        run: node scripts/tmdb-enrich.mjs
+        run: |
+          if [ -z "$TMDB_API_KEY" ]; then
+            echo "::error::Secret TMDB_API_KEY introuvable — l'enrichissement serait perdu. Vérifie Settings → Secrets and variables → Actions."
+            exit 1
+          fi
+          node scripts/tmdb-enrich.mjs
       - name: Commit et déploiement si changements
         run: |
           git config user.name "github-actions[bot]"
