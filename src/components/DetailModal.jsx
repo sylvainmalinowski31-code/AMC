@@ -1,6 +1,6 @@
 import React from 'react';
 import { useApp } from '../contexte.jsx';
-import { appliquerModele, urlNasValide, cheminNas, DOSSIERS_GENRE } from '../lib/nas.js';
+import { appliquerModele, urlNasValide, cheminNas, DOSSIERS_GENRE, NAS_PORTAIL } from '../lib/nas.js';
 import { liensDe } from '../lib/liens.js';
 
 function Ligne({ label, valeur }) {
@@ -21,15 +21,6 @@ export default function DetailModal({ film, fermer, ouvrirFilm }) {
   const lienDirect = String(film['Lien NAS'] || '').trim();
   const genre = String(film.Genre || '').trim();
   const dossierGenre = DOSSIERS_GENRE[genre] || '';
-
-  const copierChemin = async () => {
-    try {
-      await navigator.clipboard.writeText(chemin);
-      alert('Chemin copié :\n' + chemin);
-    } catch {
-      prompt('Copiez le chemin du NAS :', chemin);
-    }
-  };
 
   return (
     <div className="modale" onClick={fermer}>
@@ -80,9 +71,9 @@ export default function DetailModal({ film, fermer, ouvrirFilm }) {
               ▶ Ouvrir sur le NAS
             </a>
           ) : (
-            <button className="bouton" onClick={copierChemin}>
-              📋 Copier le chemin NAS
-            </button>
+            <a className="bouton" href={NAS_PORTAIL} target="_blank" rel="noopener noreferrer">
+              ▶ Ouvrir sur le NAS
+            </a>
           )}
         </div>
 
