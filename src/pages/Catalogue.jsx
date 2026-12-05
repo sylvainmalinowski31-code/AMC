@@ -25,6 +25,7 @@ export default function Catalogue({ type, items }) {
   const [recherche, setRecherche] = useState('');
   const [lance, setLance] = useState('');
   const [filtreVu, setFiltreVu] = useState('tous');
+  const [filtreAvoir, setFiltreAvoir] = useState('');
   const [filtreGenre, setFiltreGenre] = useState('');
   const [tri, setTri] = useState('titre');
   const [limite, setLimite] = useState(PAS);
@@ -37,14 +38,21 @@ export default function Catalogue({ type, items }) {
     return st ? st[qui] : qui === 's' ? it['VU Sylvain'] : it['VU Jess'];
   };
 
+  // « J'ai » : 1 (film possédé) ou nombre d'épisodes (série). Vide = possédé par défaut.
+  const aCe = (it) => {
+    const a = it["J'ai"];
+    return a == null || a === '' || Number(a) > 0;
+  };
+
   // compteurs pour les puces de filtre rapide
   const compteurs = useMemo(() => {
-    let vu = 0, envie = 0;
+    let vu = 0, envie = 0, jai = 0;
     for (const it of items) {
       if (champStatut(it, 's')) vu++;
       if ((statuts[it.reference] || {}).e) envie++;
+      if (aCe(it)) jai++;
     }
-    return { tout: items.length, vu, pasVu: items.length - vu, envie };
+    return { tout: items.length, vu, pasVu: items.length - vu, envie, jai, pasEu: items.length - jai };
   }, [items, statuts]);
 
   const resultats = useMemo(() => {
@@ -54,6 +62,8 @@ export default function Catalogue({ type, items }) {
       if (filtreVu === 'vuS' && !champStatut(it, 's')) return false;
       if (filtreVu === 'pasVuS' && champStatut(it, 's')) return false;
       if (filtreVu === 'envie' && !(statuts[it.reference] || {}).e) return false;
+      if (filtreAvoir === 'jai' && !aCe(it)) return false;
+      if (filtreAvoir === 'pas' && aCe(it)) return false;
       if (filtreGenre && it.Genre !== filtreGenre && it['Genre 2nd'] !== filtreGenre) return false;
       if (terme) {
         const champs = [it.FILMS, it['Titre original'], it.Genre, it['Genre 2nd'], it.Réalisateur, it.Acteur, it.Franchise, it['MOTS CLEFS'], it.Pays, it.Style];
@@ -72,7 +82,7 @@ export default function Catalogue({ type, items }) {
     // genre sélectionné : les œuvres du genre 1 d'abord, puis celles du genre 2nd
     const clefGenre = (it) => (it.Genre === filtreGenre ? 0 : 1);
     return [...res].sort((a, b) => (filtreGenre ? clefGenre(a) - clefGenre(b) || triNormal(a, b) : triNormal(a, b)));
-  }, [items, statuts, lance, filtreVu, filtreGenre, tri]);
+  }, [items, statuts, lance, filtreVu, filtreAvoir, filtreGenre, tri]);
 
   const visibles = resultats.slice(0, limite);
 
@@ -114,6 +124,12 @@ export default function Catalogue({ type, items }) {
         </button>
         <button className={'chips-filtre-puce envie' + (filtreVu === 'envie' ? ' active' : '')} onClick={() => (setFiltreVu('envie'), setLimite(PAS))}>
           ★ Envie <span className="chips-compte">{compteurs.envie.toLocaleString('fr-FR')}</span>
+        </button>
+        <button className={'chips-filtre-puce jai' + (filtreAvoir === 'jai' ? ' active' : '')} onClick={() => (setFiltreAvoir(filtreAvoir === 'jai' ? '' : 'jai'), setLimite(PAS))}>
+          ✓ J'ai <span className="chips-compte">{compteurs.jai.toLocaleString('fr-FR')}</span>
+        </button>
+        <button className={'chips-filtre-puce pas-eu' + (filtreAvoir === 'pas' ? ' active' : '')} onClick={() => (setFiltreAvoir(filtreAvoir === 'pas' ? '' : 'pas'), setLimite(PAS))}>
+          ✗ Pas eu <span className="chips-compte">{compteurs.pasEu.toLocaleString('fr-FR')}</span>
         </button>
       </div>
 

@@ -8,6 +8,11 @@ export default function CarteFilm({ film, badge, enAvant, ouvrir, genreSecondair
   const note = film['Note_IMDB'] ?? film['Ma note'];
   const maNote = film['Ma note'];
 
+  // « J'ai » : 1 (film possédé) ou nombre d'épisodes (série). Vide = possédé par défaut.
+  const avoir = film["J'ai"];
+  const avoirRenseigne = avoir != null && avoir !== '';
+  const jai = !avoirRenseigne || Number(avoir) > 0;
+
   return (
     <div
       className={'carte' + (enAvant ? ' carte-une' : '') + (vu ? ' carte-vu' : '')}
@@ -26,6 +31,15 @@ export default function CarteFilm({ film, badge, enAvant, ouvrir, genreSecondair
         )}
         {maNote != null && <span className="note-perso" title="Ma note">Ma note · {maNote}/20</span>}
         {film.note_tmdb != null && <span className="note-tmdb">★ {film.note_tmdb}</span>}
+        {avoirRenseigne && (
+          jai ? (
+            <span className="avoir-badge" title="J'ai">
+              ✓ J'ai{film.Saisons != null && Number(avoir) > 0 ? ` · ${avoir} ép.` : ''}
+            </span>
+          ) : (
+            <span className="avoir-badge non" title="Pas eu">✗ Pas eu</span>
+          )
+        )}
       </div>
 
       <div className="carte-corps">

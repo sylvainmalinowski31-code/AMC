@@ -92,6 +92,7 @@ export default function DetailModal({ film, fermer, ouvrirFilm }) {
           <Ligne label="Saisons vues" valeur={film['Vu saisons']} />
           <Ligne label="Diffusion" valeur={film.Diffusion} />
           <Ligne label="Durée" valeur={film['Durée']} />
+          <Ligne label="J'ai" valeur={film["J'ai"] == null || film["J'ai"] === '' ? 'Oui (par défaut)' : film.Saisons != null ? `${film["J'ai"]} épisode${film["J'ai"] > 1 ? 's' : ''}` : Number(film["J'ai"]) > 0 ? 'Oui' : 'Non'} />
           <Ligne label="Genre" valeur={film.Genre} />
           <Ligne label="Genre 2nd" valeur={film['Genre 2nd']} />
           <Ligne label="Réalisateur" valeur={film['Réalisateur']} />
