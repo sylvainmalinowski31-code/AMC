@@ -2,6 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { FournisseurApp, useApp } from './contexte.jsx';
 import Home from './pages/Home.jsx';
 import Catalogue from './pages/Catalogue.jsx';
+import Agenda from './pages/Agenda.jsx';
+import Recherche from './pages/Recherche.jsx';
 import SettingsModal from './components/SettingsModal.jsx';
 import { construireIndexLiens } from './lib/liens.js';
 import './styles.css';
@@ -10,24 +12,31 @@ const ONGLETS = [
   { id: 'accueil', libelle: '🏠 Accueil' },
   { id: 'films', libelle: '🎬 Films' },
   { id: 'series', libelle: '📺 Séries' },
+  { id: 'agenda', libelle: '🗓️ Agenda' },
 ];
 
 function Contenu() {
-  const ongletInitial = ['accueil', 'films', 'series'].includes(new URLSearchParams(location.search).get('page'))
-    ? new URLSearchParams(location.search).get('page')
+  const params = new URLSearchParams(location.search);
+  const pageInitiale = params.get('page');
+  const ongletInitial = ['accueil', 'films', 'series', 'agenda', 'recherche'].includes(pageInitiale)
+    ? pageInitiale
     : 'accueil';
   const [onglet, setOnglet] = useState(ongletInitial);
+  const [rechercheQ, setRechercheQ] = useState(params.get('q') || '');
   const [reglagesOuverts, setReglagesOuverts] = useState(false);
   const [films, setFilms] = useState(null);
   const [series, setSeries] = useState(null);
+  const [agenda, setAgenda] = useState({ filmsVu: [], seriesVu: [], enCours: [] });
   const [erreur, setErreur] = useState(null);
   const { definirAlaune } = useApp();
 
-  const changerOnglet = (id) => {
+  const changerOnglet = (id, q) => {
     setOnglet(id);
+    if (q != null) setRechercheQ(q);
     const url = new URL(location.href);
     if (id === 'accueil') url.searchParams.delete('page');
     else url.searchParams.set('page', id);
+    if (q != null) url.searchParams.set('q', q);
     history.replaceState(null, '', url);
   };
 
@@ -43,10 +52,14 @@ function Contenu() {
       fetch('/AMC/data/alaune.json')
         .then((r) => (r.ok ? r.json() : []))
         .catch(() => []),
+      fetch('/AMC/data/agenda.json')
+        .then((r) => (r.ok ? r.json() : { filmsVu: [], seriesVu: [], enCours: [] }))
+        .catch(() => ({ filmsVu: [], seriesVu: [], enCours: [] })),
     ])
-      .then(([f, s, a]) => {
+      .then(([f, s, a, ag]) => {
         setFilms(f);
         setSeries(s);
+        setAgenda(ag);
         construireIndexLiens(f, s);
         if (a.length) definirAlaune(a);
       })
@@ -88,6 +101,8 @@ function Contenu() {
         {onglet === 'accueil' && <Home films={films} series={series} allerOnglet={changerOnglet} />}
         {onglet === 'films' && <Catalogue type="films" items={films} />}
         {onglet === 'series' && <Catalogue type="series" items={series} />}
+        {onglet === 'agenda' && <Agenda agenda={agenda} films={films} series={series} />}
+        {onglet === 'recherche' && <Recherche q={rechercheQ} films={films} series={series} />}
       </main>
 
       <footer className="pied">

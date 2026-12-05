@@ -53,20 +53,29 @@ function formateMois(cle) {
 export default function Home({ films, series, allerOnglet }) {
   const { statuts, alaune } = useApp();
   const [selection, setSelection] = useState(null);
+  const [recherche, setRecherche] = useState('');
 
   const agenda = useMemo(
     () => construireAgenda(films, statuts),
     [films, statuts]
   );
 
+  // « J'ai » : 1 (film possédé) ou nombre d'épisodes (série). Vide = possédé par défaut.
+  const aCe = (it) => {
+    const a = it["J'ai"];
+    return a == null || a === '' || Number(a) > 0;
+  };
+
   const stats = useMemo(() => {
-    let vuS = 0, envie = 0;
+    let vuS = 0, envie = 0, jaiF = 0, jaiS = 0;
     for (const f of films) {
       const st = statuts[f.reference] || {};
       if (st.s ?? f['VU Sylvain']) vuS++;
       if (st.e) envie++;
+      if (aCe(f)) jaiF++;
     }
-    return { total: films.length, vuS, envie, series: series.length };
+    for (const s of series) if (aCe(s)) jaiS++;
+    return { jaiF, jaiS, vuS, envie };
   }, [films, series, statuts]);
 
   // « À la une » : sélections manuelles (data/alaune.json) + génération
@@ -91,9 +100,26 @@ export default function Home({ films, series, allerOnglet }) {
 
   return (
     <div>
+      <form
+        className="accueil-recherche"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (recherche.trim()) allerOnglet('recherche:' + recherche.trim());
+        }}
+      >
+        <input
+          className="champ-recherche"
+          type="search"
+          placeholder="Rechercher un film ou une série (titre, genre, acteur…)"
+          value={recherche}
+          onChange={(e) => setRecherche(e.target.value)}
+        />
+        <button className="bouton" type="submit">Rechercher</button>
+      </form>
+
       <section className="stats-bandeau">
-        <div className="stat"><strong>{stats.total.toLocaleString('fr-FR')}</strong><span>films</span></div>
-        <div className="stat"><strong>{stats.series.toLocaleString('fr-FR')}</strong><span>séries</span></div>
+        <div className="stat"><strong>{stats.jaiF.toLocaleString('fr-FR')}</strong><span>films que j'ai</span></div>
+        <div className="stat"><strong>{stats.jaiS.toLocaleString('fr-FR')}</strong><span>séries que j'ai</span></div>
         <div className="stat"><strong>{stats.vuS.toLocaleString('fr-FR')}</strong><span>vus</span></div>
         <div className="stat"><strong>{stats.envie.toLocaleString('fr-FR')}</strong><span>envie de voir</span></div>
       </section>

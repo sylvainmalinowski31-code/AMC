@@ -118,7 +118,7 @@ select {
 /* ——— Grille de cartes ——— */
 .grille {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
   gap: 12px;
 }
 .carte {
@@ -267,6 +267,91 @@ select {
 .chips-filtre-puce.envie.active { background: rgba(245, 197, 24, 0.18); border-color: var(--accent-2); }
 .chips-filtre-puce.jai.active { background: rgba(46, 160, 67, 0.2); border-color: var(--vert); }
 .chips-filtre-puce.pas-eu.active { background: rgba(139, 148, 158, 0.25); border-color: var(--texte-secondaire); }
+
+/* ——— Accueil : recherche globale ——— */
+.accueil-recherche {
+  display: flex;
+  gap: 8px;
+  margin: 18px 0 14px;
+}
+.accueil-recherche .champ-recherche { flex: 1; }
+
+/* ——— Agenda : séries en cours ——— */
+.carte-encours { cursor: pointer; }
+.encours-badge {
+  position: absolute;
+  bottom: 8px;
+  right: 8px;
+  background: rgba(88, 166, 255, 0.9);
+  color: #0d1117;
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 20px;
+}
+.barre-progression {
+  height: 8px;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.barre-progression-remplie {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  border-radius: 6px;
+}
+
+/* ——— Agenda : journal de visionnage ——— */
+.journal-entete {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.journal-entete h2 { margin: 0; }
+.journal-annee { margin-top: 10px; }
+.journal-annee h3 {
+  color: var(--texte-secondaire);
+  font-weight: 500;
+  border-bottom: 1px solid var(--bord);
+  padding-bottom: 6px;
+}
+.journal-ligne {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 7px 8px;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid rgba(48, 54, 61, 0.5);
+  color: var(--texte);
+  font-size: 0.9rem;
+  text-align: left;
+  cursor: pointer;
+}
+.journal-ligne:hover { background: var(--fond-carte); }
+.journal-affiche {
+  width: 34px;
+  height: 50px;
+  object-fit: cover;
+  border-radius: 4px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #10151c;
+  font-size: 0.9rem;
+}
+.journal-titre { font-weight: 600; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.journal-detail { color: var(--texte-secondaire); font-size: 0.82rem; flex-shrink: 0; }
+.journal-note { color: var(--accent-2); font-size: 0.82rem; flex-shrink: 0; }
+.journal-date { color: var(--texte-secondaire); font-size: 0.82rem; flex-shrink: 0; min-width: 84px; text-align: right; }
+.titre-recherche { margin: 18px 0; }
+@media (max-width: 600px) {
+  .journal-detail, .journal-note { display: none; }
+}
 .chips-compte {
   font-size: 0.75rem;
   background: rgba(255, 255, 255, 0.08);
