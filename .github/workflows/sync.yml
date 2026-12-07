@@ -29,6 +29,12 @@ jobs:
             echo "::error::Secret TMDB_API_KEY introuvable — l'enrichissement serait perdu. Vérifie Settings → Secrets and variables → Actions."
             exit 1
           fi
+          CODE=$(curl -s -o /dev/null -w "%{http_code}" "https://api.themoviedb.org/3/configuration?api_key=$TMDB_API_KEY")
+          if [ "$CODE" != "200" ]; then
+            echo "::error::Clé TMDB invalide (HTTP $CODE) — vérifie la valeur du secret TMDB_API_KEY (sans espace ni retour à la ligne, clé API v3 commençant par un caractère hexadécimal)."
+            exit 1
+          fi
+          echo "Clé TMDB valide (HTTP $CODE)."
           node scripts/tmdb-enrich.mjs
       - name: Commit et déploiement si changements
         run: |
