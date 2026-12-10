@@ -117,11 +117,13 @@ def reals_en_commun(reals_tab, reals_imdb):
 resultats = []
 matched = 0
 non_trouves = 0
+non_trouves_liste = []
 film_par_ref = {r[idx["reference"]].strip(): r for r in films}
 for it in imdb:
     ref, dy = trouver(it)
     if not ref:
         non_trouves += 1
+        non_trouves_liste.append(it)
         continue
     matched += 1
     r = film_par_ref[ref]
@@ -161,6 +163,28 @@ with open(FICH_OUT, "w", encoding="utf-8", newline="") as f:
     w = csv.DictWriter(f, fieldnames=["reference", "FILMS", "titre_imdb", "const_imdb", "NB_ECARTS", "DETAIL"])
     w.writeheader()
     w.writerows(resultats)
+
+# Listes par catégorie (un film peut figurer dans plusieurs)
+def ecrire(nom, champ, titre_cols, lignes, entetes):
+    with open(nom, "w", encoding="utf-8-sig", newline="") as f:
+        w = csv.writer(f, delimiter=";")
+        w.writerow(entetes)
+        w.writerows(lignes)
+    print(f"{nom} : {len(lignes)} lignes")
+
+ecrire("imdb_realisateurs.csv", "REAL", None,
+       [[r["reference"], r["FILMS"], r["DETAIL"]] for r in resultats if "REAL" in r["DETAIL"]],
+       ["reference", "FILMS", "DETAIL"])
+ecrire("imdb_durees.csv", "DUREE", None,
+       [[r["reference"], r["FILMS"], r["DETAIL"]] for r in resultats if "DUREE" in r["DETAIL"]],
+       ["reference", "FILMS", "DETAIL"])
+ecrire("imdb_annees.csv", "ANNEE", None,
+       [[r["reference"], r["FILMS"], r["DETAIL"]] for r in resultats if "ANNEE" in r["DETAIL"]],
+       ["reference", "FILMS", "DETAIL"])
+ecrire("imdb_non_trouves.csv", None, None,
+       [[it["titre"], it["titre_vo"], it["year"], it["realis"], it["runtime"], it["rating"], it["const"]]
+        for it in non_trouves_liste],
+       ["Titre IMDb", "Titre original", "Année", "Réalisateur(s)", "Durée (min)", "Note IMDb", "ID IMDb"])
 
 from collections import Counter
 c = Counter(x["NB_ECARTS"] for x in resultats)
