@@ -11,14 +11,20 @@ FICH_IMDB = "imdb_films_vus.csv"
 FICH_SHEET = "amc-films-tmp.csv"
 FICH_OUT = "imdb_croisement.csv"
 
+ROMAINS = {"i": "1", "ii": "2", "iii": "3", "iv": "4", "v": "5", "vi": "6", "vii": "7",
+           "viii": "8", "ix": "9", "x": "10", "xi": "11", "xii": "12"}
+ALIAS = {"dr": "docteur", "mr": "monsieur", "mme": "madame", "st": "saint", "ste": "sainte",
+         "vol": "volume", "pt": "partie"}
+
 def norm(s):
     if not s:
         return ""
     s = unicodedata.normalize("NFKD", s)
     s = "".join(c for c in s if not unicodedata.combining(c))
     s = s.lower()
-    s = re.sub(r"\b(le|la|les|l'|un|une|des|du|de|d'|the|a|an|el|la|los|las|il|der|die|das)\b", " ", s)
+    s = re.sub(r"\b(le|la|les|l'|un|une|des|du|de|d'|the|a|an|el|los|las|il|der|die|das)\b", " ", s)
     s = re.sub(r"[^a-z0-9]+", " ", s)
+    s = " ".join(ALIAS.get(w, ROMAINS.get(w, w)) for w in s.split())
     return s.strip()
 
 def norm_nom(s):
@@ -84,6 +90,12 @@ for r in films:
         if key[0]:
             index.setdefault(key, ref)
 
+index_annee = {}
+for r in films:
+    a = (r[idx["Année"]] or "").strip()
+    if a.isdigit():
+        index_annee.setdefault(int(a), set()).add(r[idx["reference"]].strip())
+
 def trouver(it):
     y = it["year"]
     for dy in (0, -1, 1, 2):
@@ -91,7 +103,29 @@ def trouver(it):
             ref = index.get((norm(t), str(int(y) + dy) if y.isdigit() else y))
             if ref:
                 return ref, dy
-    return None, None
+    # Repli flou : meilleurs candidats même année (+/-1), similitude de mots >= 0,55
+    if not y.isdigit():
+        return None, None
+    yc = int(y)
+    cands = set()
+    for dy in (0, -1, 1):
+        cands.update(index_annee.get(yc + dy, []))
+    nt = [set(norm(it["titre"]).split()), set(norm(it["titre_vo"]).split())]
+    nt = [t for t in nt if t]
+    best, best_s = None, 0.0
+    for ref in cands:
+        r = film_par_ref[ref]
+        ts = [set(norm(r[idx["FILMS"]]).split()), set(norm(r[idx["Titre original"]]).split())]
+        ts = [t for t in ts if t]
+        for a in nt:
+            for b in ts:
+                s = len(a & b) / len(a | b) if a | b else 0.0
+                # inclusion stricte avec >=2 mots communs (ex. "Aliens 2 le retour" / "Aliens le retour")
+                if (a <= b or b <= a) and len(a & b) >= 2 and a != b:
+                    s = max(s, 0.75)
+                if s > best_s:
+                    best, best_s = ref, s
+    return (best, None) if best_s >= 0.7 else (None, None)
 
 def noms_egaux(a, b):
     """Tolère l'ordre des tokens, les initiales (J.A. = Juan Antonio) et les accents."""
