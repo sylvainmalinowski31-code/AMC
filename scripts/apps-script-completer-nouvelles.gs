@@ -110,8 +110,12 @@ function completerLignesNouvelles() {
       if (v === '' || v == null) return;
       var cell = sh.getRange(ligne, c);
       if (String(cell.getValue()).trim() !== '') return; // deja rempli : on ne touche pas
-      cell.setValue(k === 'J' || k === 'E' || k === 'R' ? Number(String(v).replace(',', '.')) || v : v);
-      nb++;
+      try {
+        cell.setValue(k === 'J' || k === 'E' || k === 'R' ? Number(String(v).replace(',', '.')) || v : v);
+        nb++;
+      } catch (err) {
+        Logger.log('Ligne ' + ligne + ' colonne ' + k + ' refusee : ' + v);
+      }
     });
     if (d.rouge) {
       sh.getRange(ligne, 20).setFontColor('#ff0000');
