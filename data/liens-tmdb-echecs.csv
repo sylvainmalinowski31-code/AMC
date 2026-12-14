@@ -53,11 +53,9 @@ ligne,titre,annee
 235,Face on the Bar-Room Floor,1908
 237,Life's a Game of Cards,1908
 239,Romance of a War Nurse,1908
-244,Derniers Jours de Pompéi 1908,1908
 246,Angel Child,1908
 247,A Street Waif's Christmas,1908
 248,An Unexpected Santa Claus,1908
-249,Comte Ugolino,1908
 253,Where Is My Wandering Boy Tonight ?,1909
 254,A Daughter of the Sun,1909
 255,A Bird in a Gilded Cage,1909
@@ -72,12 +70,9 @@ ligne,titre,annee
 269,Bianca Cappello,1909
 271,Comedy and Tragedy,1909
 272,A Rose of the Tenderloin,1909
-274,Heart of a Clown,1909
 278,A Gift from Santa Claus,1909
 282,Duchesse de Langeais,1910
-283,Histoire des Borgia,1910
 288,Livingston Case,1910
-290,A Victim of Bridge,1910
 292,His First Valentine,1910
 295,Bradford's Claim,1910
 297,Sandy the Substitute,1910
@@ -90,8 +85,6 @@ ligne,titre,annee
 308,Mr. Bumptious on Birds,1910
 309,A Central American Romance,1910
 310,Bootles' Baby,1910
-312,Becket 1910,1910
-314,Jean de Médicis,1910
 315,Peg Woffington,1910
 318,How the Squire Was Captured,1910
 320,From Tyranny to Liberty,1910
@@ -106,10 +99,8 @@ ligne,titre,annee
 336,Winning of Miss Langdon,1910
 337,Engineer's Romance,1910
 340,Colonel Chabert,1911
-341,Napoléon à Sainte-Hélène,1911
 342,Rival Sculptors,1911
 343,In the Days of Chivalry,1911
-345,Agrippine,1911
 346,With Interest to Date,1911
 347,"Mike, the Miser",1911
 348,Lover and the Count,1911
@@ -122,149 +113,53 @@ ligne,titre,annee
 366,Assassinat d'Henri III,1911
 368,Auberge rouge 1912,1912
 370,El Aniversario del fallecimiento de la suegra de Enhart,1912
-375,Lucrèce Borgia 1912,1912
 376,Amour de Pierre de Médicis,1912
 381,César Borgia,1912
 382,Il Decamerone,1912
 398,King Robert of Sicily,1913
 413,A Tudor Princess,1913
 420,Squawman,1914
-426,Exploits d'Elaine,1914
 433,Oath of a Viking,1914
 434,Viking Queen,1914
 437,Virginien,1914
-439,Danza del diavolo,1914
 455,Il capestro degli Asburgo,1915
 472,Vampires Les noces sanglantes,1916
 475,"Chantecoq, l'espionne de Guillaume",1916
-485,Bête enchaînée,1917
-494,Princesse éxilée,1917
-495,Reine des Césars,1917
-508,Joueur de flûte de Hamelin,1918
-513,N'oublions jamais,1918
-516,Lucrèce Borgia 1919,1919
 527,Bocca mi bacio tutto tremante,1919
 541,Flaming Clue,1920
 543,Sea Rider,1920
-563,Mort de Dracula,1921
 575,Congiura dei Fieschi,1921
 595,Perle di Cleopatra,1922
-603,Lucrèce Borgia 1922,1922
-606,Sous deux drapeaux,1922
-613,Trois mousquetaires 1923,1923
-620,Coeur sur la main,1923
-630,Reine Élisabeth 1923,1923
-640,Raskolnikov,1923
 646,Peter Stuyvesant,1924
 664,Congiura di San Marco,1924
-667,Dans les laves du Vésuve,1924
-681,Prince qu'on sort,1925
-700,Aigle noir,1925
-702,Sacrifice de Stella Dallas,1925
 709,Guy of Warwick,1926
-723,Aloma des mers du sud,1926
-736,Raymond s'en va-t-en guerre,1926
-751,Chevalier à la rose,1927
-779,Duel 1927,1927
 796,Man in the Iron Mask,1928
-819,Case de l'oncle Tom,1928
-822,Intrigues,1928
-833,Fille du désert,1929
 843,Héroïne rouge,1929
-847,"Joyeux pique-nique, Une partie de plaisir",1929
-852,Retour de Sherlock Holmes,1929
-869,Nuit est à nous (fr),1930
-879,Capitaine Drummond,1930
-935,Horn le trafiquant,1931
-1002,"Kaspa, fils de la brousse",1933
-1026,Mais une femme troubla la fête,1933
-1028,Soirée à Vienne,1933
-1081,Femme la plus riche du monde,1935
-1093,Voile des illusions,1935
-1114,Marquis de Saint-Evremond,1935
-1145,Chanson à deux sous,1936
 1155,Pré de Béjine,1937
-1157,Brute magnifique,1937
-1158,Sous les ponts de New York,1937
-1160,Tourbillon blanc,1937
-1194,Délicieuse,1938
-1221,Cavalier errant,1938
-1311,Collège en folie,1941
-1458,Têtes de pioche,1945
-1491,Fausses Pudeurs,1945
-1551,Grande Évasion 1947,1947
-1591,Oliver Twist 1948,1948
 1610,Pirate 1948,1948
-1709,Juliette ou la Clé des songes,1951
-1734,Show Boat 1951,1951
-1940,1984 (1956),1956
-2041,"Ivan le terrible, deuxième partie, La conjuration des boyards",1946
 2718,"Crève patron, crève tranquille",1970
-2738,Crimes of the Future 1970,1970
 2914,Avoir 20 ans dans les Aurès,1972
-3060,Chiens enragés,1974
-3073,Petit Prince 1974,1974
 3135,Sept morts sur ordonnance,1975
-3199,"Jeanne Dielman, 23, quai du commerce, 1080 Bruxelles",1976
-3238,Bataille du Midway,1977
 3344,Amour de perdition,1978
 3375,Force de Frappe,1978
 3462,"Grand-père, raconte-nous",1979
-3474,Vampires de Salem,1979
-3801,Du sang sur la Tamise,1983
-3862,Habilleur,1984
 3937,Temple de Shaolin 2 Les Enfants du temple,1984
-4505,"Ça il est revenu, partie 1",1990
-4506,"Ça il est revenu, partie 2",1990
 4583,Souvenir goutte à goutte,1991
-4587,Captain America 1990,1991
 4627,Ho moon yeh yin,1991
 4798,Tommyknockers,1993
-4876,Lumières boréales,1994
 5026,Langoliers,1995
-5212,Voyages de Gulliver 1996,1996
-5867,Raid (2002),2002
-6129,Nulle part en Afrique,2004
-6458,Zidane. Un portrait du 21ème siècle,2006
 6516,Tajja,2006
-6876,Nu ren bu huai,2008
-6935,Coco 2009,2009
-7026,Lucky Luke (2009),2009
 7142,Illusionniste (2010),2010
-7625,Misérables 2012,2013
-7708,X-Men Wolverine 2 le combat de l'immortel,2013
 7968,Message à caractère pornographique : À la recherche de l’ultra-sex,2014
-8080,Poltergeist 2015,2015
-8207,Point Break 2015,2016
 8239,Jodorowsky's Dune,2016
 8296,Tourtue Rouge,2016
-8931,Shaft 2019,2019
-9100,Attaque du requin à deux têtes,2020
 9162,Wo He Wo De Jia Xiang,2020
 9190,Bob l'eponge 3 Éponge en eau troubles,2020
 9223,I Fell in Love Like a Flower Bouquet,2021
-9950,Détective Conan 2 L'Étoile à 1 Million de dollar,2024
 10070,Hiteumaen 2,2025
 10153,Uta No Prince-Sama: Maji Love Taboo Night Xxxx,2025
-10353,Xiao shi de ren,2026
 10399,Kingudamu Tamashî no Kessen,2026
-10409,ll était une fois au Moyen-Orient,2026
-10423,Resident Evil 2026,2026
 10432,Shenme yìsi fufu,2026
 10537,Last Train From Hiroshima,2027
-10541,Vendredi 13 2027,2027
 10562,X-Men 2028,2028
-10563,Destination Finale 7,2028
-10567,Raiponce (2028),2028
-10585,Dracula 2030,2030
-10588,Stalingrad 1993,1993
 10592,Drishyam 3 The Conclusion,2026
-10593,AEon Flux,2006
-10596,Dracula mort et heureux de l'être,1995
-10601,Memories 2004,2004
-10603,Ne jamais reculer,2008
-10616,Voyages de Gulliver 2010,2010
-10625,Monty Python à Hollywood,1982
-10630,Hommes sans loi,1939
-10671,Jodorowsky's Dune,2013
-10686,Scooby-Doo 2 : Les monstres se déchaînent,2004
