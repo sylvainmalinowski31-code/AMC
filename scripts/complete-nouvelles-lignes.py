@@ -180,9 +180,17 @@ for n in range(10607, len(rows)):
                'BE': 'Belgique', 'NL': 'Pays-Bas', 'CH': 'Suisse', 'AT': 'Autriche',
                'IE': 'Irlande', 'NO': 'Norvège', 'FI': 'Finlande', 'PL': 'Pologne',
                'RU': 'Russie', 'BR': 'Brésil', 'AR': 'Argentine', 'ZA': 'Afrique du Sud',
-               'NZ': 'Nouvelle-Zélande', 'TH': 'Thaïlande', 'TW': 'Taïwan', 'IE': 'Irlande'}
-    # pays principal en francais (la colonne S a une validation : une seule valeur)
-    pc = (d.get('production_countries') or [{}])
+               'NZ': 'Nouvelle-Zélande', 'TH': 'Thaïlande', 'TW': 'Taïwan', 'IE': 'Irlande',
+               'AE': 'Émirats arabes unis'}
+    # pays principal en francais (la colonne S a une validation : une seule valeur).
+    # Priorite au pays de la langue originale (un film en anglais -> Etats-Unis devant GB/AE...)
+    LANG_PAYS = {'en': 'US', 'fr': 'FR', 'ja': 'JP', 'de': 'DE', 'it': 'IT', 'es': 'ES',
+                 'ko': 'KR', 'zh': 'CN', 'hi': 'IN', 'ru': 'RU', 'sv': 'SE', 'da': 'DK',
+                 'nl': 'NL', 'no': 'NO', 'pt': 'BR', 'pl': 'PL'}
+    pc = [dict(p) for p in (d.get('production_countries') or [])]
+    pref = LANG_PAYS.get(d.get('original_language', ''))
+    if pref and any(p.get('iso_3166_1') == pref for p in pc):
+        pc.sort(key=lambda p: p.get('iso_3166_1') != pref)
     pays = PAYS_FR.get(pc[0].get('iso_3166_1', ''), pc[0].get('name', '')) if pc else ''
     duree = ''
     rt = d.get('runtime')
