@@ -181,7 +181,9 @@ for n in range(10607, len(rows)):
                'IE': 'Irlande', 'NO': 'Norvège', 'FI': 'Finlande', 'PL': 'Pologne',
                'RU': 'Russie', 'BR': 'Brésil', 'AR': 'Argentine', 'ZA': 'Afrique du Sud',
                'NZ': 'Nouvelle-Zélande', 'TH': 'Thaïlande', 'TW': 'Taïwan', 'IE': 'Irlande'}
-    pays = ' / '.join(PAYS_FR.get(p['iso_3166_1'], p['name']) for p in d.get('production_countries', []))
+    # pays principal en francais (la colonne S a une validation : une seule valeur)
+    pc = (d.get('production_countries') or [{}])
+    pays = PAYS_FR.get(pc[0].get('iso_3166_1', ''), pc[0].get('name', '')) if pc else ''
     duree = ''
     rt = d.get('runtime')
     if rt:
