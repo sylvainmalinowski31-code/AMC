@@ -1,6 +1,7 @@
-// Colonne AM (39, Titre original) : corrections TMDB - categorie titres-originaux-article.
-function corrigerinauxArticle() {
+// Colonne AM (39, Titre original) : corrections TMDB - article (latin uniquement).
+function corrigerTitresOriginauxArticle() {
   var sh = SpreadsheetApp.getActiveSheet();
+  var NON_LATIN = /[^\u0000-\u024F\u2013\u2014\u2018\u2019\u00AB\u00BB]/;
   var DATA = [
     [4,'Sortie de l\'usine Lumière à Lyon','Sortie de l\'usine Lumière à Lyon','La Sortie de l\'usine Lumière à Lyon'],
     [11,'Execution of Mary, Queen of Scots','Execution of Mary, Queen of Scots','The Execution of Mary, Queen of Scots'],
@@ -854,7 +855,6 @@ function corrigerinauxArticle() {
     [4575,'Relève','Rookie','The Rookie'],
     [4579,'Manière forte','Hard Way','The Hard Way'],
     [4590,'Commitments','Commitments','The Commitments'],
-    [4598,'Y a-t-il un flic pour sauver le président','Naked gun 2 : the smell of fear','The Naked Gun 2½: The Smell of Fear'],
     [4605,'Roi pêcheur','Fisher King','The Fisher King'],
     [4607,'Indian Runner','Indian Runner','The Indian Runner'],
     [4611,'Amants du Pont-Neuf','Amants du Pont-Neuf','Les Amants du Pont-Neuf'],
@@ -1779,13 +1779,14 @@ function corrigerinauxArticle() {
   var nb = 0;
   DATA.forEach(function (e) {
     var ligne = e[0], titre = e[1], ancien = e[2], nouveau = e[3];
+    if (NON_LATIN.test(nouveau)) { Logger.log('Ligne ' + ligne + ' : titre non latin, ignore'); return; }
     var t = String(sh.getRange(ligne, 2).getValue()).trim();
     if (t !== titre) { Logger.log('Titre different ligne ' + ligne + ' : ' + t); return; }
     var cell = sh.getRange(ligne, 39);
     var cur = String(cell.getValue()).trim();
-    if (cur !== ancien) { Logger.log('Ligne ' + ligne + ' AM inattendu : ' + cur); return; }
+    if (cur !== ancien && !NON_LATIN.test(cur)) { Logger.log('Ligne ' + ligne + ' AM inattendu : ' + cur); return; }
     try {
-      Logger.log('Ligne ' + ligne + ' (' + titre + ') AM : ' + ancien + ' -> ' + nouveau);
+      Logger.log('Ligne ' + ligne + ' (' + titre + ') AM : ' + cur + ' -> ' + nouveau);
       cell.setValue(nouveau);
       nb++;
     } catch (err) {
