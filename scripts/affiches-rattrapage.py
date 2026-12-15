@@ -26,7 +26,7 @@ i_ref, iB, iAn = ix['reference'], ix['FILMS'], ix['Année']
 
 liens = json.load(open('data/liens-refs.json', encoding='utf-8'))
 cache = json.load(open('scripts/tmdb-cache.json', encoding='utf-8'))
-rematch = json.load(open('data/rematch-suspects.json', encoding='utf-8'))['remplaces']
+remplace = json.load(open('data/rematch-suspects.json', encoding='utf-8'))['remplaces']
 
 def details(tid):
     return appel(f"https://api.themoviedb.org/3/movie/{tid}?api_key={KEY}&language=fr-FR&append_to_response=images&include_image_language=fr,null,en")
