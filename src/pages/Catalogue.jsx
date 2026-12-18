@@ -25,9 +25,9 @@ export default function Catalogue({ type, items }) {
   const [recherche, setRecherche] = useState('');
   const [lance, setLance] = useState('');
   const [filtreVu, setFiltreVu] = useState('tous');
-  const [filtreAvoir, setFiltreAvoir] = useState('');
+  const [filtreAvoir, setFiltreAvoir] = useState('jai'); // par défaut : les œuvres que j'ai
   const [filtreGenre, setFiltreGenre] = useState('');
-  const [tri, setTri] = useState('titre');
+  const [tri, setTri] = useState('note'); // par défaut : note IMDb décroissante
   const [limite, setLimite] = useState(PAS);
   const [selection, setSelection] = useState(null);
 

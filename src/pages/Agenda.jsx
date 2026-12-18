@@ -12,6 +12,42 @@ function formateIso(iso) {
   return `${Number(m[3])} ${MOIS[Number(m[2]) - 1]} ${m[1]}`;
 }
 
+// Carte d'une série suivie : saison, épisodes vus / épisodes totaux, progression.
+function CarteSerieEnCours({ e, ouvrir, termine }) {
+  const pct = e.total ? Math.min(100, Math.round((e.vu / e.total) * 100)) : 0;
+  const fiche = e.fiche || {
+    reference: e.ref || 'agenda-' + e.titre,
+    FILMS: e.titre,
+    affiche: e.affiche,
+  };
+  return (
+    <div className="carte carte-encours" onClick={() => e.fiche && ouvrir(e.fiche)} role={e.fiche ? 'button' : undefined}>
+      <div className="carte-affiche">
+        {fiche.affiche ? (
+          <img src={fiche.affiche} loading="lazy" alt={`Affiche : ${e.titre}`} />
+        ) : (
+          <div className="affiche-vide">
+            <span className="affiche-vide-icone">🎞️</span>
+            <span className="affiche-vide-titre">{e.titre}</span>
+          </div>
+        )}
+        <span className="encours-badge">Saison {e.saison}</span>
+      </div>
+      <div className="carte-corps">
+        <div className="carte-titre">{e.titre}</div>
+        <div className="carte-sous-titre">
+          {e.vu}/{e.total} épisode{e.total > 1 ? 's' : ''} · {pct}%
+          {e.date ? ` · dernier ép. le ${formateIso(e.date)}` : ''}
+        </div>
+        <div className="barre-progression">
+          <div className="barre-progression-remplie" style={{ width: pct + '%' }} />
+        </div>
+        {termine && <div className="carte-sous-titre">Terminée en {e.anneeFin || '?'}</div>}
+      </div>
+    </div>
+  );
+}
+
 function LigneJournal({ entree, ouvrir }) {
   const film = entree.fiche;
   return (
@@ -50,8 +86,17 @@ export default function Agenda({ agenda, films, series }) {
     [agenda, indexSeries]
   );
   const enCours = useMemo(
-    () => agenda.enCours.map((e) => ({ ...e, fiche: indexSeries.get(e.ref) })),
+    () => (agenda.enCours || []).map((e) => ({ ...e, fiche: indexSeries.get(e.ref) })),
     [agenda, indexSeries]
+  );
+  const finisAnnee = useMemo(
+    () => (agenda.finisAnnee || []).map((e) => ({ ...e, fiche: indexSeries.get(e.ref) })),
+    [agenda, indexSeries]
+  );
+  // les 20 derniers films vus (onglet Vu F), en priorité dans « En cours »
+  const filmsRecents = useMemo(
+    () => (agenda.filmsRecents || filmsVu.slice(0, 20)).map((e) => ({ ...e, type: 'film', fiche: indexFilms.get(e.ref) })),
+    [agenda, filmsVu, indexFilms]
   );
 
   // journal fusionné, du plus récent au plus ancien
@@ -84,45 +129,60 @@ export default function Agenda({ agenda, films, series }) {
     <div>
       <section className="section">
         <h2>📺 En cours</h2>
-        {enCours.length === 0 ? (
-          <p className="vide">Aucune série en cours pour le moment.</p>
-        ) : (
-          <div className="grille">
-            {enCours.map((e) => {
-              const fiche = e.fiche || {
-                reference: e.ref || 'agenda-' + e.titre,
-                FILMS: e.titre,
-                affiche: e.affiche,
-              };
-              const pct = e.total ? Math.round((e.vu / e.total) * 100) : 0;
-              return (
-                <div key={e.titre + e.saison} className="carte carte-encours" onClick={() => e.fiche && setSelection(e.fiche)}>
-                  <div className="carte-affiche">
-                    {fiche.affiche ? (
-                      <img src={fiche.affiche} loading="lazy" alt={`Affiche : ${e.titre}`} />
-                    ) : (
-                      <div className="affiche-vide">
-                        <span className="affiche-vide-icone">🎞️</span>
-                        <span className="affiche-vide-titre">{e.titre}</span>
-                      </div>
-                    )}
-                    <span className="encours-badge">Saison {e.saison}</span>
-                  </div>
-                  <div className="carte-corps">
-                    <div className="carte-titre">{e.titre}</div>
-                    <div className="carte-sous-titre">
-                      {e.vu}/{e.total} saison{e.total > 1 ? 's' : ''} · {pct}%
-                      {e.date ? ` · dernier ép. le ${formateIso(e.date)}` : ''}
-                    </div>
-                    <div className="barre-progression">
-                      <div className="barre-progression-remplie" style={{ width: pct + '%' }} />
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
+        <div className="encours-deux-colonnes">
+          {/* Colonne gauche : les 20 derniers films vus (onglet Vu F) */}
+          <div className="encours-colonne">
+            <h3>🎬 Derniers films vus</h3>
+            {filmsRecents.length === 0 ? (
+              <p className="vide">Aucun film vu pour le moment.</p>
+            ) : (
+              <div className="grille grille-films-recents">
+                {filmsRecents.map((e, i) => {
+                  const fiche = e.fiche || {
+                    reference: e.ref || 'agenda-' + e.titre,
+                    FILMS: e.titre,
+                    affiche: e.affiche,
+                    'Année': e.annee,
+                    'Ma note': e.maNote,
+                  };
+                  return (
+                    <CarteFilm
+                      key={'rec-' + (e.ref || e.titre) + i}
+                      film={fiche}
+                      badge={e.date ? formateIso(e.date) + (e.lieu ? ' · ' + e.lieu : '') : e.lieu || ''}
+                      ouvrir={setSelection}
+                    />
+                  );
+                })}
+              </div>
+            )}
           </div>
-        )}
+
+          {/* Colonne droite : séries en cours, puis saisons terminées à 100 % dans l'année */}
+          <div className="encours-colonne">
+            <h3>📺 Séries en cours</h3>
+            {enCours.length === 0 ? (
+              <p className="vide">Aucune série en cours pour le moment.</p>
+            ) : (
+              <div className="grille">
+                {enCours.map((e) => (
+                  <CarteSerieEnCours key={'enc-' + e.titre + e.saison} e={e} ouvrir={setSelection} />
+                ))}
+              </div>
+            )}
+
+            {finisAnnee.length > 0 && (
+              <>
+                <h3>🏁 Saisons terminées cette année</h3>
+                <div className="grille">
+                  {finisAnnee.map((e) => (
+                    <CarteSerieEnCours key={'fin-' + e.titre + e.saison} e={e} ouvrir={setSelection} termine />
+                  ))}
+                </div>
+              </>
+            )}
+          </div>
+        </div>
       </section>
 
       <section className="section">

@@ -155,15 +155,17 @@ async function construireAgenda(films, series) {
 
   // Vu S : une ligne par saison, regroupée par série (dernière saison vue d'abord)
   const seriesParTitre = new Map();
+  const anneeCourante = new Date().getFullYear();
   try {
     const lignes = parseCSV(await fetchSheet('Vu S'));
     const entetes = lignes[0].map((e) => e.replace(/\s+/g, ' ').trim());
     const iT = entetes.indexOf('SÉRIES');
+    const iAnneeFin = entetes.indexOf('Année fin de saison');
     const iSaison = entetes.indexOf('Saison');
-    const iTotal = entetes.indexOf('Saisons au total');
-    const iVu = entetes.indexOf('Vu');
+    const iTotal = entetes.indexOf('Épisodes totaux'); // H : épisodes de la saison
+    const iVu = entetes.indexOf('Vu'); // G : épisodes vus
     const iDate = entetes.indexOf('Dernier épisode');
-    const iPct = entetes.indexOf('vu %');
+    const iPct = entetes.indexOf('vu %'); // L
     for (const r of lignes.slice(1)) {
       const titre = (r[iT] || '').trim();
       const saison = parseInt(r[iSaison], 10);
@@ -171,6 +173,9 @@ async function construireAgenda(films, series) {
       const vu = parseInt(r[iVu], 10) || 0;
       const total = parseInt(r[iTotal], 10) || saison;
       const date = dateFrVersIso(r[iDate]);
+      const anneeFin = parseInt((r[iAnneeFin] || '').trim(), 10) || (date ? parseInt(date.slice(0, 4), 10) : null);
+      const pctBrut = parseFloat(String(r[iPct] || '').replace(',', '.'));
+      const pct = isNaN(pctBrut) ? (total ? Math.round((vu / total) * 100) : 0) : pctBrut;
       const entree = {
         titre,
         ref: indexSeries.get(normaliserTitre(titre))?.reference || null,
@@ -179,7 +184,8 @@ async function construireAgenda(films, series) {
         vu,
         total,
         date,
-        pct: (r[iPct] || '').trim() || null,
+        anneeFin,
+        pct,
       };
       const existante = seriesParTitre.get(normaliserTitre(titre));
       // on garde la saison la plus récemment regardée
@@ -192,12 +198,21 @@ async function construireAgenda(films, series) {
   }
 
   const seriesVu = [...seriesParTitre.values()].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+  // En cours : épisodes vus (G) strictement inférieurs aux épisodes totaux (H)
   const enCours = seriesVu.filter((s) => s.vu > 0 && s.vu < s.total);
+  // Saisons vues à 100 % dans l'année (colonne L = 100, fin de saison dans l'année)
+  const finisAnnee = seriesVu.filter(
+    (s) => s.vu > 0 && s.vu >= s.total && (s.pct >= 100 || s.vu >= s.total) && s.anneeFin === anneeCourante
+  );
 
-  return { filmsVu, seriesVu, enCours };
+  // Les 20 derniers films vus (Vu F, colonne C), du plus récent au plus ancien
+  const filmsRecents = filmsVu.slice(0, 20);
+
+  return { filmsVu, seriesVu, enCours, finisAnnee, filmsRecents };
 }
 
-// ——— Exécution ———
+// ——— Exécution (uniquement en exécution directe : node scripts/sync-sheet.mjs) ———
+export async function principal() {
 const [csvFilms, csvSeries] = await Promise.all([fetchCSV(GID_FILMS), fetchCSV(GID_SERIES)]);
 const films = convertirFilms(csvFilms);
 const series = convertirSeries(csvSeries);
@@ -235,4 +250,13 @@ try {
   console.log(changements.length ? `CHANGEMENT: ${changements.join(', ')}` : 'AUCUN CHANGEMENT');
 } catch (e) {
   console.log(`Agenda ignoré : ${e.message}`);
+}
+}
+
+// ——— Exports réutilisables (gen-agenda-local.mjs) ———
+export { parseCSV, normaliserTitre, dateFrVersIso, fetchSheet, construireAgenda, SHEET_ID };
+
+import { pathToFileURL } from 'node:url';
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  await principal();
 }

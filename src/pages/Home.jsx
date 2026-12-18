@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { useApp } from '../contexte.jsx';
 import { construireAgenda, formateDateFr } from '../lib/dates.js';
 import { genererAlauneAuto } from '../lib/alaune.js';
+import { NAS_PORTAIL } from '../lib/nas.js';
 import CarteFilm from '../components/CarteFilm.jsx';
 import DetailModal from '../components/DetailModal.jsx';
 
@@ -121,7 +122,15 @@ export default function Home({ films, series, allerOnglet }) {
         <div className="stat"><strong>{stats.jaiF.toLocaleString('fr-FR')}</strong><span>films que j'ai</span></div>
         <div className="stat"><strong>{stats.jaiS.toLocaleString('fr-FR')}</strong><span>séries que j'ai</span></div>
         <div className="stat"><strong>{stats.vuS.toLocaleString('fr-FR')}</strong><span>vus</span></div>
-        <div className="stat"><strong>{stats.envie.toLocaleString('fr-FR')}</strong><span>envie de voir</span></div>
+        <a
+          className="stat stat-lien"
+          href={NAS_PORTAIL}
+          target="_blank"
+          rel="noreferrer"
+          title="Ouvrir le gestionnaire de fichiers du NAS"
+        >
+          <strong>🗄️ NAS</strong><span>ouvrir le NAS</span>
+        </a>
       </section>
 
       {aLaUne.length > 0 && (

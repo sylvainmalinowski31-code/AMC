@@ -80,7 +80,7 @@ function Contenu() {
   return (
     <div className="app">
       <header className="entete">
-        <h1 className="logo" onClick={() => changerOnglet('accueil')}>AMC</h1>
+        <h1 className="logo logo-lettre" onClick={() => changerOnglet('accueil')} title="AMC">A</h1>
         <nav className="onglets">
           {ONGLETS.map((o) => (
             <button

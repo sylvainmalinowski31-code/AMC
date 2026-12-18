@@ -46,6 +46,19 @@ body {
   cursor: pointer;
   text-transform: uppercase;
 }
+/* Logo « A » : pastille carrée à la place du texte AMC */
+.logo-lettre {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 2px solid var(--accent);
+  border-radius: 10px;
+  font-size: 1.5rem;
+  letter-spacing: 0;
+  user-select: none;
+}
 .onglets { display: flex; gap: 6px; flex: 1; }
 .onglet {
   background: none;
@@ -460,6 +473,22 @@ select {
   border-top: 1px solid var(--bord);
   padding: 14px 0;
   margin-top: 30px;
+}
+
+/* En cours (Agenda) : films à gauche, séries à droite, empilé sous 950 px */
+.encours-deux-colonnes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  align-items: start;
+}
+.encours-colonne h3 { margin: 4px 0 12px; }
+.grille-films-recents { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+.stat-lien { text-decoration: none; color: inherit; }
+.stat-lien:hover strong { color: var(--accent); }
+
+@media (max-width: 950px) {
+  .encours-deux-colonnes { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 600px) {
