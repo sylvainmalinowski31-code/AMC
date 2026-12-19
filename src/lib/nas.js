@@ -12,7 +12,7 @@ const NAS_PARTAGE = 'https://192-168-1-57.dh2300-b20b-jokk.lan.ug.link:9443/file
 
 // Portail global : gestionnaire de fichiers du NAS en accès distant.
 // Repli quand aucun lien direct ni partage de dossier n'est disponible.
-export const NAS_PORTAIL = 'https://192-168-1-57.dh2300-b20b-jokk.lan.ug.link:9443/filemgr/';
+export const NAS_PORTAIL = 'https://192-168-1-57.dh2300-b20b-jokk.lan.ug.link:9443/filemgr/#/';
 
 export const DOSSIERS_GENRE = {
   'Action, Aventure': NAS_PARTAGE + '936c29e53a9541f1950773d8a9adccb8',
