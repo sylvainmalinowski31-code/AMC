@@ -55,6 +55,15 @@ export default function Home({ films, series, allerOnglet }) {
   const { statuts, alaune } = useApp();
   const [selection, setSelection] = useState(null);
   const [recherche, setRecherche] = useState('');
+  const [introNas, setIntroNas] = useState(false);
+
+  const ouvrirNas = () => {
+    setIntroNas(true);
+  };
+  const finIntroNas = () => {
+    setIntroNas(false);
+    window.open(NAS_PORTAIL, '_blank', 'noreferrer');
+  };
 
   const agenda = useMemo(
     () => construireAgenda(films, statuts),
@@ -101,6 +110,16 @@ export default function Home({ films, series, allerOnglet }) {
 
   return (
     <div>
+      {introNas && (
+        <div className="intro-nas" onClick={finIntroNas} title="Cliquer pour passer l'intro">
+          <video
+            className="intro-nas-video"
+            src={`${import.meta.env.BASE_URL}IntroA.mp4`}
+            autoPlay
+            onEnded={finIntroNas}
+          />
+        </div>
+      )}
       <form
         className="accueil-recherche"
         onSubmit={(e) => {
@@ -128,6 +147,7 @@ export default function Home({ films, series, allerOnglet }) {
           target="_blank"
           rel="noreferrer"
           title="Ouvrir le gestionnaire de fichiers du NAS"
+          onClick={(e) => { e.preventDefault(); ouvrirNas(); }}
         >
           <strong>🗄️ NAS</strong><span>ouvrir le NAS</span>
         </a>
