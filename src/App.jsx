@@ -6,6 +6,8 @@ import Agenda from './pages/Agenda.jsx';
 import Recherche from './pages/Recherche.jsx';
 import SettingsModal from './components/SettingsModal.jsx';
 import { construireIndexLiens } from './lib/liens.js';
+import { NAS_PORTAIL } from './lib/nas.js';
+import IntroNas from './components/IntroNas.jsx';
 import './styles.css';
 
 const ONGLETS = [
@@ -28,7 +30,16 @@ function Contenu() {
   const [series, setSeries] = useState(null);
   const [agenda, setAgenda] = useState({ filmsVu: [], seriesVu: [], enCours: [] });
   const [erreur, setErreur] = useState(null);
+  const [introNas, setIntroNas] = useState(false);
   const { definirAlaune } = useApp();
+
+  const ouvrirNasDepuisLogo = () => {
+    setIntroNas(true);
+  };
+  const finIntroNasLogo = () => {
+    setIntroNas(false);
+    window.open(NAS_PORTAIL, '_blank', 'noreferrer');
+  };
 
   const changerOnglet = (id, q) => {
     setOnglet(id);
@@ -79,8 +90,14 @@ function Contenu() {
 
   return (
     <div className="app">
+      {introNas && <IntroNas onFin={finIntroNasLogo} />}
       <header className="entete">
-        <h1 className="logo logo-lettre" onClick={() => changerOnglet('accueil')} title="AMC">
+        <h1
+          className="logo logo-lettre"
+          onClick={ouvrirNasDepuisLogo}
+          title="Ouvrir le NAS"
+          style={{ cursor: 'pointer' }}
+        >
           <img src="/AMC/logo-a.png" alt="AMC" className="logo-image" />
         </h1>
         <nav className="onglets">

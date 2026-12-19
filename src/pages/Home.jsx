@@ -5,6 +5,7 @@ import { genererAlauneAuto } from '../lib/alaune.js';
 import { NAS_PORTAIL } from '../lib/nas.js';
 import CarteFilm from '../components/CarteFilm.jsx';
 import DetailModal from '../components/DetailModal.jsx';
+import IntroNas from '../components/IntroNas.jsx';
 
 const TYPE_LABEL = { cine: '🎬 Cinéma', streaming: '📺 Streaming / DVD' };
 
@@ -110,16 +111,7 @@ export default function Home({ films, series, allerOnglet }) {
 
   return (
     <div>
-      {introNas && (
-        <div className="intro-nas" onClick={finIntroNas} title="Cliquer pour passer l'intro">
-          <video
-            className="intro-nas-video"
-            src={`${import.meta.env.BASE_URL}IntroA.mp4`}
-            autoPlay
-            onEnded={finIntroNas}
-          />
-        </div>
-      )}
+      {introNas && <IntroNas onFin={finIntroNas} />}
       <form
         className="accueil-recherche"
         onSubmit={(e) => {
