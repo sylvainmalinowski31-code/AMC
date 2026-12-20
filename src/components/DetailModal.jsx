@@ -48,7 +48,7 @@ function ListeMots({ label, valeur }) {
 }
 
 export default function DetailModal({ film, fermer, ouvrirFilm }) {
-  const { reglages, estVu, estEnvie, basculerStatut } = useApp();
+  const { reglages, estVu, estEnvie, basculerStatut, estUne, basculerUne } = useApp();
   const urlNas = appliquerModele(reglages.nasModele, film);
   const chemin = cheminNas(reglages.nasChemin, film);
   const liens = liensDe(film);
@@ -89,6 +89,13 @@ export default function DetailModal({ film, fermer, ouvrirFilm }) {
             <input type="checkbox" checked={estEnvie(film)} onChange={() => basculerStatut(film.reference, 'e')} />
             ★ Envie de voir
           </label>
+          <button
+            className={'puce puce-une' + (estUne(film.reference) ? ' puce-active' : '')}
+            onClick={() => basculerUne(film.reference)}
+            title="Gérer les films mis en avant sur l'accueil"
+          >
+            {estUne(film.reference) ? '★ Sur la une' : '☆ Mettre à la une'}
+          </button>
         </div>
 
         {liens.length > 0 && (

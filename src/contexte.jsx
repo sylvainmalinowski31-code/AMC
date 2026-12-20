@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import {
   getStatuts, getReglages, setReglages,
-  basculerStatut, getAlauneLocal,
+  basculerStatut, getAlauneLocal, setAlauneLocal,
 } from './lib/storage.js';
 
 const ContexteApp = createContext(null);
@@ -11,6 +11,19 @@ export function FournisseurApp({ children }) {
   const [statuts, setStatutsState] = useState(getStatuts);
   const [reglages, setReglagesState] = useState(getReglages);
   const [alaune, setAlauneState] = useState(getAlauneLocal);
+
+  // Gestion manuelle de la une : ajout/retrait d'une reference (localStorage)
+  const estUne = (ref) => alaune.some((e) => (typeof e === 'string' ? e : e.ref) === ref);
+  const basculerUne = (ref) => {
+    setAlauneState((precedent) => {
+      const liste = [...precedent];
+      const i = liste.findIndex((e) => (typeof e === 'string' ? e : e.ref) === ref);
+      if (i >= 0) liste.splice(i, 1);
+      else liste.push({ ref });
+      setAlauneLocal(liste);
+      return liste;
+    });
+  };
 
   useEffect(() => {
     const maj = (e) => {
@@ -36,6 +49,8 @@ export function FournisseurApp({ children }) {
     },
     alaune,
     definirAlaune: setAlauneState,
+    estUne,
+    basculerUne,
   };
 
   return <ContexteApp.Provider value={valeur}>{children}</ContexteApp.Provider>;
