@@ -13,6 +13,40 @@ function Ligne({ label, valeur }) {
   );
 }
 
+// Budget / Box office : afficher les nombres en millions de dollars
+function formatMillions(v) {
+  if (v == null || v === '') return v;
+  const s = String(v).trim();
+  if (/^\d+([.,]\d+)?$/.test(s)) return `${s.replace('.', ',')} M$`;
+  return s;
+}
+
+// Mots-clefs / Icones : chaque mot est cliquable -> recherche des memes mots-clefs
+function ListeMots({ label, valeur }) {
+  if (valeur == null || valeur === '') return null;
+  const mots = String(valeur).split(/[,;·|]/).map((m) => m.trim()).filter(Boolean);
+  if (!mots.length) return null;
+  return (
+    <div className="ligne">
+      <span className="ligne-label">{label}</span>
+      <span className="ligne-valeur mots-clics">
+        {mots.map((m, i) => (
+          <button
+            key={i}
+            className="mot-clic"
+            title={`Voir toutes les œuvres avec « ${m} »`}
+            onClick={() => {
+              window.location.href = `${import.meta.env.BASE_URL}?page=recherche&q=${encodeURIComponent(m)}`;
+            }}
+          >
+            {m}
+          </button>
+        ))}
+      </span>
+    </div>
+  );
+}
+
 export default function DetailModal({ film, fermer, ouvrirFilm }) {
   const { reglages, estVu, estEnvie, basculerStatut } = useApp();
   const urlNas = appliquerModele(reglages.nasModele, film);
@@ -57,6 +91,32 @@ export default function DetailModal({ film, fermer, ouvrirFilm }) {
           </label>
         </div>
 
+        {liens.length > 0 && (
+          <div className="liens-bloc">
+            <h3>🔗 Films & séries liés</h3>
+            <div className="puces-liens">
+              {liens.map((l, i) =>
+                l.item ? (
+                  <button
+                    key={i}
+                    className={'puce puce-lien' + (l.type === 'serie' ? ' puce-serie' : ' puce-film')}
+                    title={l.type === 'serie' ? 'Série — ouvrir la fiche' : 'Film — ouvrir la fiche'}
+                    onClick={() => ouvrirFilm && ouvrirFilm(l.item)}
+                  >
+                    <span className="puce-type">{l.type === 'serie' ? '📺 Série' : '🎬 Film'}</span>
+                    {l.nom}
+                  </button>
+                ) : (
+                  <span key={i} className="puce puce-absent" title="Correspondance exacte introuvable dans la base">
+                    <span className="puce-type">{l.type === 'serie' ? '📺 Série' : '🎬 Film'}</span>
+                    {l.nom}
+                  </span>
+                )
+              )}
+            </div>
+          </div>
+        )}
+
         <div className="modale-actions">
           {lienDirect ? (
             <a className="bouton bouton-nas-direct" href={lienDirect} target="_blank" rel="noopener noreferrer">
@@ -100,42 +160,18 @@ export default function DetailModal({ film, fermer, ouvrirFilm }) {
           <Ligne label="Visionnage" valeur={film.Visionnage} />
           <Ligne label="Pays" valeur={film.Pays} />
           <Ligne label="Production" valeur={film.Prod} />
-          <Ligne label="Budget" valeur={film.Budget} />
-          <Ligne label="Box Office" valeur={film['Box Office']} />
+          <Ligne label="Budget" valeur={formatMillions(film.Budget)} />
+          <Ligne label="Box Office" valeur={formatMillions(film['Box Office'])} />
           <Ligne label="Public" valeur={film.Public} />
           <Ligne label="Style" valeur={film.Style} />
           <Ligne label="Origines" valeur={film.Origines} />
           <Ligne label="Oscars" valeur={film.Oscar > 0 ? `${film.Oscar} gain(s), ${film['Nomination Oscar']} nomination(s)` : null} />
           <Ligne label="Récompenses" valeur={film['Récompenses']} />
-          <Ligne label="Mots-clefs" valeur={film['MOTS CLEFS']} />
-          <Ligne label="Icones" valeur={film.Icones} />
+          <ListeMots label="Mots-clefs" valeur={film['MOTS CLEFS']} />
+          <ListeMots label="Icones" valeur={film.Icones} />
           <Ligne label="Sur le NAS" valeur={film['Disque Dur'] ? `Disque ${film['Disque Dur']} · ${film.Go} Go` : null} />
           <Ligne label="Lien disque" valeur={film['Lien disque']} />
         </div>
-
-        {liens.length > 0 && (
-          <div className="liens-bloc">
-            <h3>🔗 Films & séries liés</h3>
-            <div className="puces-liens">
-              {liens.map((l, i) =>
-                l.item ? (
-                  <button
-                    key={i}
-                    className={'puce puce-lien' + (l.type === 'serie' ? ' puce-serie' : '')}
-                    title={l.type === 'serie' ? 'Série — ouvrir la fiche' : 'Film — ouvrir la fiche'}
-                    onClick={() => ouvrirFilm && ouvrirFilm(l.item)}
-                  >
-                    {l.type === 'serie' ? '📺 ' : '🎬 '}{l.nom}
-                  </button>
-                ) : (
-                  <span key={i} className="puce puce-absent" title="Correspondance exacte introuvable dans la base">
-                    {l.nom}
-                  </span>
-                )
-              )}
-            </div>
-          </div>
-        )}
       </div>
     </div>
   );

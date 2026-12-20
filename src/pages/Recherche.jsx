@@ -7,7 +7,7 @@ const PAS = 60;
 function cherche(items, terme) {
   const t = terme.toLowerCase();
   return items.filter((it) => {
-    const champs = [it.FILMS, it['Titre original'], it.Genre, it['Genre 2nd'], it.Réalisateur, it.Acteur, it.Franchise, it['MOTS CLEFS'], it.Pays, it.Style, it.Prod];
+    const champs = [it.FILMS, it['Titre original'], it.Genre, it['Genre 2nd'], it.Réalisateur, it.Acteur, it.Franchise, it['MOTS CLEFS'], it.Icones, it.Pays, it.Style, it.Prod];
     return champs.some((c) => c && String(c).toLowerCase().includes(t));
   });
 }

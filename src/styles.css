@@ -156,7 +156,15 @@ select {
 .carte-vu { opacity: 0.65; }
 
 .carte-affiche { position: relative; aspect-ratio: 2 / 3; background: #0a0e13; }
-.carte-affiche img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.carte-affiche img { width: 100%; height: 100%; object-fit: cover; display: block; transition: filter 0.2s; }
+/* Rétroéclairage au survol de TOUTE affiche */
+.carte:hover .carte-affiche img { filter: brightness(1.18) saturate(1.1); }
+.carte:hover .carte-affiche { box-shadow: 0 0 18px 3px rgba(255, 255, 255, 0.28); }
+/* Liseré « J'ai » : jaune pour les films, rouge pour les séries */
+.carte-jai-film .carte-affiche { box-shadow: inset 0 0 0 2px var(--accent-2); }
+.carte-jai-serie .carte-affiche { box-shadow: inset 0 0 0 2px #e50914; }
+.carte-jai-film:hover .carte-affiche { box-shadow: inset 0 0 0 2px var(--accent-2), 0 0 22px 5px rgba(245, 197, 24, 0.45); }
+.carte-jai-serie:hover .carte-affiche { box-shadow: inset 0 0 0 2px #e50914, 0 0 22px 5px rgba(229, 9, 20, 0.45); }
 .affiche-vide {
   width: 100%;
   height: 100%;
@@ -389,6 +397,16 @@ select {
   justify-content: center;
   z-index: 50;
   padding: 16px;
+  animation: modale-fond 0.15s ease-out;
+}
+/* Animation rapide d'agrandissement au clic sur une affiche */
+.modale-contenu {
+  animation: modale-zoom 0.18s ease-out;
+}
+@keyframes modale-fond { from { opacity: 0; } to { opacity: 1; } }
+@keyframes modale-zoom {
+  from { transform: scale(0.82); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
 }
 .modale-contenu {
   background: var(--fond-carte);
@@ -464,6 +482,32 @@ select {
   color: var(--texte);
 }
 .puce-lien:hover { background: rgba(229, 9, 20, 0.25); }
+.puce-film { background: rgba(245, 197, 24, 0.08); border-color: rgba(245, 197, 24, 0.4); }
+.puce-film:hover { background: rgba(245, 197, 24, 0.22); }
+.puce-type {
+  display: inline-block;
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.12);
+  margin-right: 6px;
+}
+/* Mots-clefs et icones cliquables dans la fiche */
+.mots-clics { display: flex; flex-wrap: wrap; gap: 4px; }
+.mot-clic {
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid var(--bord);
+  color: var(--texte);
+  border-radius: 6px;
+  padding: 2px 8px;
+  font-size: 0.82rem;
+  cursor: pointer;
+  transition: background 0.12s, border-color 0.12s;
+}
+.mot-clic:hover { background: rgba(229, 9, 20, 0.25); border-color: var(--accent); }
 .puce-serie { background: rgba(88, 166, 255, 0.12); border-color: rgba(88, 166, 255, 0.5); }
 .puce-serie:hover { background: rgba(88, 166, 255, 0.25); }
 .puce-absent { opacity: 0.55; border-style: dashed; cursor: default; }

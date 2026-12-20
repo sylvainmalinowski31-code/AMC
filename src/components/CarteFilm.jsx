@@ -12,10 +12,12 @@ export default function CarteFilm({ film, badge, enAvant, ouvrir, genreSecondair
   const avoir = film["J'ai"];
   const avoirRenseigne = avoir != null && avoir !== '';
   const jai = !avoirRenseigne || Number(avoir) > 0;
+  const estSerie = film.Saisons != null;
 
   return (
     <div
-      className={'carte' + (enAvant ? ' carte-une' : '') + (vu ? ' carte-vu' : '')}
+      className={'carte' + (enAvant ? ' carte-une' : '') + (vu ? ' carte-vu' : '')
+        + (jai ? (estSerie ? ' carte-jai-serie' : ' carte-jai-film') : '')}
       onClick={() => ouvrir && ouvrir(film)}
       role={ouvrir ? 'button' : undefined}
     >
