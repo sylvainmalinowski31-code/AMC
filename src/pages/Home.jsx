@@ -89,11 +89,13 @@ export default function Home({ films, series, allerOnglet }) {
     return { jaiF, jaiS, vuS, envie };
   }, [films, series, statuts]);
 
-  // « À la une » : sélections manuelles (data/alaune.json) + génération
-  // automatique (anciens opus d'une franchise dont une sortie approche)
+  // « À la une » : sélections manuelles (films ET séries) + génération
+  // automatique (anciens opus d'une franchise dont une sortie approche,
+  // et séries du moment dont la saison est en cours)
   const aLaUne = useMemo(() => {
     const indexParRef = new Map();
     for (const f of films) if (f.reference) indexParRef.set(f.reference, f);
+    for (const s of series) if (s.reference) indexParRef.set(s.reference, s);
 
     const manuelles = (alaune || [])
       .map((e) => (typeof e === 'string' ? { ref: e } : e))
@@ -104,10 +106,25 @@ export default function Home({ films, series, allerOnglet }) {
       .map((e) => ({ ...e, film: indexParRef.get(e.ref) }))
       .filter((e) => e.film);
 
-    const deja = new Set(manuelles.map((e) => e.ref));
-    const tout = [...manuelles, ...auto.filter((e) => !deja.has(e.ref))];
+    // séries du moment : saison en cours (Vu < Saisons)
+    const seriesMoment = series
+      .filter((s) => {
+        const vu = Number(s.Vu);
+        const saisons = Number(s.Saisons);
+        return vu > 0 && saisons > 0 && vu < saisons;
+      })
+      .slice(0, 3)
+      .map((s) => ({
+        ref: s.reference,
+        film: s,
+        commentaire: `Saison ${Number(s.Vu) + 1} en cours · ${s.Vu}/${s.Saisons} saisons vues`,
+        origine: 'auto-serie',
+      }));
+
+    const deja = new Set([...manuelles, ...auto].map((e) => e.ref));
+    const tout = [...manuelles, ...auto, ...seriesMoment.filter((e) => !deja.has(e.ref))];
     return tout.slice(0, 8); // règle éditoriale : jamais plus de 8
-  }, [films, statuts, alaune]);
+  }, [films, series, statuts, alaune]);
 
   return (
     <div>
@@ -116,7 +133,7 @@ export default function Home({ films, series, allerOnglet }) {
         className="accueil-recherche"
         onSubmit={(e) => {
           e.preventDefault();
-          if (recherche.trim()) allerOnglet('recherche:' + recherche.trim());
+          if (recherche.trim()) allerOnglet('recherche', recherche.trim());
         }}
       >
         <input

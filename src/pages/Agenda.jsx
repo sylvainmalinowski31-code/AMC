@@ -99,14 +99,18 @@ export default function Agenda({ agenda, films, series }) {
     [agenda, filmsVu, indexFilms]
   );
 
-  // journal fusionné, du plus récent au plus ancien
-  const journal = useMemo(
-    () =>
-      [...filmsVu.map((e) => ({ ...e, tri: e.date })), ...seriesVu.map((e) => ({ ...e, tri: e.date || '' }))]
-        .filter((e) => e.tri)
-        .sort((a, b) => b.tri.localeCompare(a.tri)),
-    [filmsVu, seriesVu]
-  );
+  // journal fusionné, du plus récent au plus ancien ;
+  // les series sans date (colonne « Dernier épisode » vide dans Vu S)
+  // sont conservees et regroupées en fin de liste (« Sans date »)
+  const journal = useMemo(() => {
+    const entries = [
+      ...filmsVu.map((e) => ({ ...e, tri: e.date })),
+      ...seriesVu.map((e) => ({ ...e, tri: e.date || '' })),
+    ];
+    const avecDate = entries.filter((e) => e.tri).sort((a, b) => b.tri.localeCompare(a.tri));
+    const sansDate = entries.filter((e) => !e.tri);
+    return [...avecDate, ...sansDate];
+  }, [filmsVu, seriesVu]);
 
   const journalFiltre = useMemo(() => {
     if (filtre === 'films') return journal.filter((e) => e.type === 'film');
@@ -118,7 +122,7 @@ export default function Agenda({ agenda, films, series }) {
   const parAnnee = useMemo(() => {
     const m = new Map();
     for (const e of journalFiltre) {
-      const a = e.tri.slice(0, 4);
+      const a = e.tri ? e.tri.slice(0, 4) : 'Sans date';
       if (!m.has(a)) m.set(a, []);
       m.get(a).push(e);
     }
